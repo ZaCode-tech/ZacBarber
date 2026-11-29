@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZacFurniture Editor — edite seu móvel</title>
+  <meta name="theme-color" content="#0e0e0d" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./editor.css?v=5" />
+  <script type="importmap">
+  { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+  </script>
+</head>
+<body class="ed-body">
+  <header class="ed-top">
+    <a href="index.html" class="ed-brand">Zac<b>Furniture</b> <span>Editor</span></a>
+    <div class="ed-actions">
+      <button class="ed-btn" id="undoBtn">Desfazer</button>
+      <button class="ed-btn" id="redoBtn">Refazer</button>
+      <a class="ed-btn" href="index.html">Voltar sem salvar</a>
+      <button class="ed-btn primary" id="saveBtn">Salvar e voltar ao site</button>
+    </div>
+  </header>
+
+  <main class="ed-main">
+    <section class="ed-left">
+      <div class="ed-stage" id="edStage">
+        <div class="ed-toast" id="edToast" role="status"></div>
+      </div>
+      <div class="ed-tools" role="toolbar" aria-label="Ferramentas">
+        <button class="ed-tool on" data-mode="select">Selecionar</button>
+        <button class="ed-tool" data-mode="brush">Pincel</button>
+        <button class="ed-tool" data-mode="join">Unir</button>
+        <button class="ed-tool" id="lockBtn">Travar peça</button>
+        <button class="ed-tool" id="gravBtn">Testar gravidade</button>
+      </div>
+      <p class="ed-note" id="simInfo"></p>
+    </section>
+
+    <aside class="ed-panel">
+      <section class="ed-card">
+        <h3>Projeto</h3>
+        <input class="ed-input" id="projName" aria-label="Nome do projeto" />
+        <p class="ed-note" id="projDims"></p>
+      </section>
+
+      <section class="ed-card dim" id="brushCard">
+        <h3>Pincel de desenho</h3>
+        <p class="ed-note">Ative o modo Pincel e risque na tela: o traço vira a peça abaixo, já corrigido para ficar reto.</p>
+        <p class="ed-note">Desenha: <b id="brushTplName"></b></p>
+        <div class="ed-row">
+          <button class="ed-chip" id="brushUseSel">Usar a peça selecionada</button>
+          <button class="ed-chip" id="brushReset">Tábua padrão</button>
+        </div>
+        <div class="ed-row">Plano:
+          <select class="ed-select" id="planeSel"><option value="front">Frente (largura × altura)</option><option value="side">Lado (profundidade × altura)</option><option value="top">Topo (largura × profundidade)</option></select>
+          <input class="ed-num" id="planePos" type="number" step="1" aria-label="Posição do plano em cm" /> cm
+        </div>
+      </section>
+
+      <section class="ed-card">
+        <h3>Uniões (<span id="jointCount">0</span>)</h3>
+        <p class="ed-note">Parafusos, cavilhas, dobradiças e corrediças mantêm o móvel junto. Peças sem união caem no teste de gravidade.</p>
+        <div class="ed-row"><select class="ed-select" id="joinKind"></select></div>
+        <div class="ed-row">
+          <button class="ed-chip" id="autoJointBtn">Unir tudo que se encosta</button>
+          <button class="ed-chip" id="jointsToggle">Ocultar uniões</button>
+          <button class="ed-chip danger" id="clearJointsBtn">Remover todas</button>
+        </div>
+        <div class="ed-list" id="jointList"></div>
+      </section>
+
+      <section class="ed-card dim" id="selCard">
+        <h3>Peça selecionada</h3>
+        <input class="ed-input" id="selName" aria-label="Nome da peça" />
+        <div class="ed-fields" id="sizeFields"></div>
+        <div class="ed-fields" id="posFields"></div>
+        <div class="ed-row">Passo:
+          <select class="ed-select" id="stepSel"><option value="1">1 cm</option><option value="5">5 cm</option><option value="10">10 cm</option></select>
+          <button class="ed-chip" id="dupBtn">Duplicar</button>
+          <button class="ed-chip danger" id="delBtn">Remover</button>
+          <button class="ed-chip" id="lockAllBtn">Travar/destravar tudo</button>
+        </div>
+      </section>
+
+      <section class="ed-card">
+        <h3>Biblioteca de peças <span class="ed-count" id="libCount"></span></h3>
+        <input class="ed-input" id="libSearch" type="search" placeholder="Buscar peça ou móvel: prateleira, pé palito, guarda-roupa..." aria-label="Buscar peça" />
+        <div class="ed-row"><select class="ed-select" id="libCat" aria-label="Categoria"></select></div>
+        <div class="ed-list" id="libList"></div>
+      </section>
+
+      <section class="ed-card">
+        <h3>Adicionar peça simples</h3>
+        <div class="ed-add" id="addGrid"></div>
+      </section>
+
+      <section class="ed-card">
+        <h3>Móveis prontos (110)</h3>
+        <input class="ed-input" id="modSearch" type="search" placeholder="Buscar móvel: cama, rack, mesa..." aria-label="Buscar móvel" />
+        <div class="ed-list" id="modList"></div>
+      </section>
+
+      <section class="ed-card">
+        <h3>Acessórios (1–115)</h3>
+        <input class="ed-input" id="accSearch" type="search" placeholder="Buscar: dobradiça, espelho, LED, puxador..." aria-label="Buscar acessório" />
+        <div class="ed-row"><select class="ed-select" id="accCat" aria-label="Categoria"></select><span><b id="accCount">0</b> itens</span></div>
+        <div class="ed-list" id="accList"></div>
+      </section>
+
+      <section class="ed-card">
+        <h3>Pintar</h3>
+        <div class="ed-colors" id="colors"></div>
+        <div class="ed-row"><button class="ed-chip" id="paintAllBtn">Pintar o móvel todo com a cor escolhida</button></div>
+      </section>
+
+      <section class="ed-card">
+        <h3>Peças do projeto (<span id="partCount">0</span>)</h3>
+        <input class="ed-input" id="partSearch" type="search" placeholder="Buscar nas peças do projeto" aria-label="Buscar nas peças do projeto" />
+        <div class="ed-list" id="partList"></div>
+      </section>
+    </aside>
+  </main>
+
+  <noscript><p class="ed-error">O editor precisa de JavaScript.</p></noscript>
+  <script type="module">
+    import('./editor.js').catch((e) => {
+      document.getElementById('edStage').innerHTML = '<p class="ed-error">Não foi possível iniciar o editor: ' + e.message + '.<br>Envie para o mesmo diretório do site: editor.js, a pasta editor/ (com todos os .js), shared.js, furniture.js e accessories.js.</p>';
+    });
+  </script>
+</body>
+</html>
