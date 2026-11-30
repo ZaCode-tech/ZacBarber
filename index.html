@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=6" />
+  <link rel="stylesheet" href="./style.css?v=7" />
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" />
   <script type="importmap">
   { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
@@ -260,17 +260,47 @@
     </div>
   </footer>
 
-  <script src="./data/shared.js?v=6"></script>
-  <script src="./data/furniture.js?v=6"></script>
-  <script src="./data/accessories.js?v=6"></script>
-  <script src="./data/catalog.js?v=6"></script>
-  <script src="./data/bom.js?v=6"></script>
-  <script src="./site-ui.js?v=6"></script>
+  <script src="./data/shared.js?v=7"></script>
+  <script src="./data/furniture.js?v=7"></script>
+  <script src="./data/accessories.js?v=7"></script>
+  <script src="./data/catalog.js?v=7"></script>
+  <script src="./data/bom.js?v=7"></script>
+  <script src="./site-ui.js?v=7"></script>
   <script type="module">
-    import('./script.js?v=6').catch((e) => {
-      const hint = document.getElementById('stageHint');
-      if (hint) hint.textContent = 'Erro ao iniciar 3D: ' + e.message;
-    });
+    const mods = [
+      './core/core-state.js?v=7',
+      './core/core-scene.js?v=7',
+      './core/core-materials.js?v=7',
+      './core/core-paint3d.js?v=7',
+      './core/core-registry.js?v=7',
+      './build/build-parser.js?v=7',
+      './build/build-cabinets.js?v=7',
+      './build/build-metalon.js?v=7',
+      './build/build-modular.js?v=7',
+      './build/build-custom.js?v=7',
+      './mode/mode-detail.js?v=7',
+      './mode/mode-painter.js?v=7',
+      './core/core-dust.js?v=7',
+      './app/app-engine.js?v=7',
+      './app/app-events.js?v=7',
+      './app/app-loop.js?v=7',
+      './mode/mode-hardware.js?v=7',
+      './app/app-bridge.js?v=7',
+      './app/app-share.js?v=7',
+      './app/app-catalogui.js?v=7'
+    ];
+
+    (async () => {
+      for (const m of mods) {
+        try {
+          await import(m);
+        } catch (e) {
+          const hint = document.getElementById('stageHint');
+          if (hint) hint.textContent = 'Falhou em ' + m + ' -> ' + e.message;
+          break;
+        }
+      }
+    })();
   </script>
 </body>
 </html>
