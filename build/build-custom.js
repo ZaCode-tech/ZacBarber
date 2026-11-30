@@ -1,8 +1,8 @@
-import { FINISHES, PAINT_BUCKETS, isAcc, accMaterial, partGeometry, rotRad } from './shared.js';
+import { FINISHES, PAINT_BUCKETS, isAcc, accMaterial, partGeometry, rotRad } from '../data/shared.js';
 import * as THREE from 'three';
-import { S } from './core-state.js';
-import { clearFurniture, registerOpenable, registerPart } from './core-registry.js';
-import { createPartWoodMaterial, createStonePartMaterial, metalMat } from './core-materials.js';
+import { S } from '../core/core-state.js';
+import { clearFurniture, registerOpenable, registerPart } from '../core/core-registry.js';
+import { createPartWoodMaterial, createStonePartMaterial, metalMat } from '../core/core-materials.js';
 
 
 
