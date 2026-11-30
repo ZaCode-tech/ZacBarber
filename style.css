@@ -267,7 +267,7 @@ a { color: inherit; }
 .mini-dot { width: 22px; height: 2px; background: var(--accent); margin-bottom: 6px; border-radius: 2px; }
 .mini span { color: var(--muted); font-size: 0.85rem; }
 
-/* Palco 3D — travado estritamente dentro do quadro superior */
+/* Palco 3D */
 .stage-wrapper { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .mode-tabs { display: flex; gap: 6px; padding: 6px; border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--surface); overflow-x: auto; scrollbar-width: none; }
 .mode-tab {
@@ -338,10 +338,11 @@ a { color: inherit; }
   overflow: hidden;
 }
 .canvas-container canvas {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100% !important;
   height: 100% !important;
-  object-fit: contain;
 }
 .canvas-container.painter-cursor { cursor: crosshair; }
 
