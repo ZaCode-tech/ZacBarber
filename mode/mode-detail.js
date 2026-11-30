@@ -1,8 +1,8 @@
 import * as THREE from 'three';
-import { computeBOM, countScrews } from './bom.js';
-import { S } from './core-state.js';
-import { camera, container, dimensionLinesGroup } from './core-scene.js';
-import { formatCmAndM, formatDimsShort } from './core-registry.js';
+import { computeBOM, countScrews } from '../data/bom.js';
+import { S } from '../core/core-state.js';
+import { camera, container, dimensionLinesGroup } from '../core/core-scene.js';
+import { formatCmAndM, formatDimsShort } from '../core/core-registry.js';
 
 
 
