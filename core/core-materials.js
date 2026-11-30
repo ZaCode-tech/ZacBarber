@@ -1,4 +1,4 @@
-import { FINISHES, createWoodTexturesFromConfig } from './shared.js';
+import { FINISHES, createWoodTexturesFromConfig } from '../data/shared.js';
 import * as THREE from 'three';
 import { S } from './core-state.js';
 
