@@ -1,6 +1,6 @@
 // Caixa envolvente (AABB) de uma peça, considerando cilindro e rotação. Usada por gravidade, uniões e pincel.
 import * as THREE from 'three';
-import { rotRad } from './shared.js';
+import { rotRad } from '../data/shared.js';
 
 export function aabb(q) {
   let hx = q.w / 2, hy = q.h / 2, hz = (q.s === 'c' ? q.w : q.d) / 2;
