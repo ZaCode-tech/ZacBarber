@@ -1,6 +1,7 @@
 import { FINISHES, createWoodTexturesFromConfig } from '../data/shared.js';
 import * as THREE from 'three';
 import { S } from '../core/core-state.js';
+import { syncViewportSize } from '../core/core-scene.js';
 import { buildProceduralBookshelf, buildProceduralCabinet, buildProceduralKitchen, buildProceduralSinkCabinet, buildProceduralSlatted, buildProceduralWardrobe } from '../build/build-cabinets.js';
 import { buildChest, buildMetalon } from '../build/build-metalon.js';
 import { buildModular } from '../build/build-modular.js';
@@ -12,16 +13,9 @@ import { updatePaintedSummary } from '../mode/mode-painter.js';
 import { parseFurnitureRequest } from '../build/build-parser.js';
 import { applyGrainRotation, partMaterials } from '../core/core-materials.js';
 
-
-
 /* ==========================================================================
    9. MOTOR DE ANIMAÇÃO, RAYCASTING & CONTROLES DA INTERFACE
    ========================================================================== */
-
-
-
-
-
 export const explodeRange = document.getElementById('explodeRange');
 export const assemblyStatus = document.getElementById('assemblyStatus');
 export const doorsBtn = document.getElementById('doorsBtn');
@@ -66,6 +60,8 @@ export function buildFromSpec(spec) {
   if (doorsBtn) {
     doorsBtn.style.display = spec.category === 'metalon' && !spec.drawer ? 'none' : '';
   }
+
+  syncViewportSize();
   frameCameraToModel(spec.wCm / 100, spec.hCm / 100);
 
   const originTag =
@@ -121,6 +117,10 @@ export function runCreator(overridePrompt = null) {
 
   const spec = parseFurnitureRequest(textToUse, manualDims);
   buildFromSpec(spec);
+
+  if (typeof window.zfFocusStage3D === 'function') {
+    window.zfFocusStage3D(`${spec.displayTitle} criado em 3D`);
+  }
 }
 
 export function triggerFullAssembly() {
