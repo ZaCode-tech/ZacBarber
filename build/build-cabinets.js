@@ -1,9 +1,9 @@
 import * as THREE from 'three';
-import { boxGeo } from './shared.js';
-import { S } from './core-state.js';
-import { clearFurniture, registerOpenable, registerPart } from './core-registry.js';
-import { cavityMat, chromeMat, createPartWoodMaterial, createStonePartMaterial, inoxMat, ledStripMat } from './core-materials.js';
-import { furnitureRoot } from './core-scene.js';
+import { boxGeo } from '../data/shared.js';
+import { S } from '../core/core-state.js';
+import { clearFurniture, registerOpenable, registerPart } from '../core/core-registry.js';
+import { cavityMat, chromeMat, createPartWoodMaterial, createStonePartMaterial, inoxMat, ledStripMat } from '../core/core-materials.js';
+import { furnitureRoot } from '../core/core-scene.js';
 
 
 
