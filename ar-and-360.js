@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-// Realidade Aumentada (WebXR com detecção de chão/paredes, âncora fixa e escala 1:1) + Exportação 360°
+// Realidade Aumentada 1:1 com toque para focar o chão, âncora fixa, setas de giro e exportação 360°
 export function initARAnd360(ctx = {}) {
   const resolve = (v) => (typeof v === 'function' ? v() : v);
   const getScene = () => resolve(ctx && ctx.scene);
@@ -19,18 +19,63 @@ export function initARAnd360(ctx = {}) {
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-|-$/g, '');
 
-  // Garante que o móvel tenha exatamente 1:1 em metros e base apoiada em y = 0
-  function normalizeRealWorldScale(furnitureRoot) {
-    if (!furnitureRoot) return { w: 1.2, h: 0.85, d: 0.56 };
-    furnitureRoot.visible = true;
+  // Mede a malha real e calibra o móvel para exatamente 1:1 em metros (1 unidade = 1 metro)
+  function calibrateRealWorld1to1(furnitureRoot) {
+    const sp = getSpec();
+    const targetW = Math.max(0.2, (Number(sp.wCm) || 120) / 100);
+    const targetH = Math.max(0.2, (Number(sp.hCm) || 85) / 100);
+    const targetD = Math.max(0.2, (Number(sp.dCm) || 56) / 100);
+
+    if (!furnitureRoot) {
+      return { w: targetW, h: targetH, d: targetD, scale: new THREE.Vector3(1, 1, 1), offset: new THREE.Vector3() };
+    }
+
+    furnitureRoot.position.set(0, 0, 0);
+    furnitureRoot.rotation.set(0, 0, 0);
     furnitureRoot.scale.set(1, 1, 1);
     furnitureRoot.updateMatrixWorld(true);
 
-    const sp = getSpec();
-    const w = (Number(sp.wCm) || 120) / 100;
-    const h = (Number(sp.hCm) || 85) / 100;
-    const d = (Number(sp.dCm) || 56) / 100;
-    return { w, h, d };
+    // Calcula bounding box apenas das peças sólidas visíveis
+    const box = new THREE.Box3();
+    furnitureRoot.traverse((obj) => {
+      if (obj.isMesh && obj.visible && obj.geometry) {
+        obj.geometry.computeBoundingBox();
+        const meshBox = obj.geometry.boundingBox.clone().applyMatrix4(obj.matrixWorld);
+        box.union(meshBox);
+      }
+    });
+
+    const scaleVec = new THREE.Vector3(1, 1, 1);
+    if (!box.isEmpty()) {
+      const curSize = box.getSize(new THREE.Vector3());
+      if (curSize.x > 0.01 && curSize.y > 0.01 && curSize.z > 0.01) {
+        scaleVec.set(
+          targetW / curSize.x,
+          targetH / curSize.y,
+          targetD / curSize.z
+        );
+        furnitureRoot.scale.copy(scaleVec);
+        furnitureRoot.updateMatrixWorld(true);
+      }
+    }
+
+    // Recalcula após aplicar escala 1:1 para encostar a base exatamente em y = 0 e centralizar XZ
+    const scaledBox = new THREE.Box3();
+    furnitureRoot.traverse((obj) => {
+      if (obj.isMesh && obj.visible && obj.geometry) {
+        const meshBox = obj.geometry.boundingBox.clone().applyMatrix4(obj.matrixWorld);
+        scaledBox.union(meshBox);
+      }
+    });
+
+    const offset = new THREE.Vector3(0, 0, 0);
+    if (!scaledBox.isEmpty()) {
+      offset.x = -(scaledBox.min.x + scaledBox.max.x) * 0.5;
+      offset.y = -scaledBox.min.y;
+      offset.z = -(scaledBox.min.z + scaledBox.max.z) * 0.5;
+    }
+
+    return { w: targetW, h: targetH, d: targetD, scale: scaleVec, offset };
   }
 
   // ---------- 360°: gira o móvel, tira 36 fotos e baixa uma página interativa ----------
@@ -95,11 +140,11 @@ v.addEventListener('pointerup',()=>{x=null});<\/script></body></html>`;
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   }
 
-  // Cria o anel guia + marcação das medidas reais no chão/parede
+  // Cria o retículo no chão com as dimensões exatas (L × P) + sombra de contato
   function createFloorReticle(dims) {
     const group = new THREE.Group();
 
-    const ringGeo = new THREE.RingGeometry(0.14, 0.175, 48);
+    const ringGeo = new THREE.RingGeometry(0.11, 0.145, 48);
     ringGeo.rotateX(-Math.PI / 2);
     const ringMat = new THREE.MeshBasicMaterial({
       color: 0xc9a266,
@@ -107,35 +152,82 @@ v.addEventListener('pointerup',()=>{x=null});<\/script></body></html>`;
       transparent: true,
       opacity: 0.95
     });
-    const ring = new THREE.Mesh(ringGeo, ringMat);
-    group.add(ring);
+    group.add(new THREE.Mesh(ringGeo, ringMat));
 
-    const dotGeo = new THREE.CircleGeometry(0.035, 24);
+    const dotGeo = new THREE.CircleGeometry(0.026, 24);
     dotGeo.rotateX(-Math.PI / 2);
-    const dot = new THREE.Mesh(dotGeo, ringMat);
-    group.add(dot);
+    group.add(new THREE.Mesh(dotGeo, ringMat));
 
-    // Retângulo tracejado com a largura e profundidade reais do móvel no chão
-    const hw = dims.w / 2;
-    const hd = dims.d / 2;
+    // Contorno retangular exato da base do móvel no chão (largura x profundidade reais)
+    const hw = dims.w * 0.5;
+    const hd = dims.d * 0.5;
     const pts = [
-      new THREE.Vector3(-hw, 0.003, -hd),
-      new THREE.Vector3(hw, 0.003, -hd),
-      new THREE.Vector3(hw, 0.003, hd),
-      new THREE.Vector3(-hw, 0.003, hd),
-      new THREE.Vector3(-hw, 0.003, -hd)
+      new THREE.Vector3(-hw, 0.002, -hd),
+      new THREE.Vector3(hw, 0.002, -hd),
+      new THREE.Vector3(hw, 0.002, hd),
+      new THREE.Vector3(-hw, 0.002, hd),
+      new THREE.Vector3(-hw, 0.002, -hd)
     ];
     const footGeo = new THREE.BufferGeometry().setFromPoints(pts);
-    const footMat = new THREE.LineBasicMaterial({ color: 0xc9a266, transparent: true, opacity: 0.85 });
-    const footprint = new THREE.Line(footGeo, footMat);
-    group.add(footprint);
+    const footMat = new THREE.LineBasicMaterial({ color: 0xc9a266, transparent: true, opacity: 0.9 });
+    group.add(new THREE.Line(footGeo, footMat));
 
     group.visible = false;
     group.matrixAutoUpdate = false;
     return group;
   }
 
-  // Cria a interface sobreposta (HUD) do modo AR com botão Fixar, Setas de Girar e Abrir Portas
+  // Animação visual de foco na tela ao tocar (como câmera de celular focando no chão)
+  function triggerScreenFocusAnimation(overlay, clientX, clientY) {
+    const old = overlay.querySelector('.zf-focus-box');
+    if (old) old.remove();
+
+    const box = document.createElement('div');
+    box.className = 'zf-focus-box';
+    Object.assign(box.style, {
+      position: 'fixed',
+      left: `${clientX}px`,
+      top: `${clientY}px`,
+      width: '74px',
+      height: '74px',
+      marginLeft: '-37px',
+      marginTop: '-37px',
+      border: '2px solid #c9a266',
+      borderRadius: '14px',
+      boxShadow: '0 0 0 2px rgba(0,0,0,0.45), inset 0 0 12px rgba(201,162,102,0.35)',
+      pointerEvents: 'none',
+      zIndex: '100005',
+      transform: 'scale(1.42)',
+      opacity: '1',
+      transition: 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease'
+    });
+
+    const dot = document.createElement('div');
+    Object.assign(dot.style, {
+      position: 'absolute',
+      left: '50%',
+      top: '50%',
+      width: '6px',
+      height: '6px',
+      marginLeft: '-3px',
+      marginTop: '-3px',
+      borderRadius: '50%',
+      background: '#c9a266'
+    });
+    box.appendChild(dot);
+    overlay.appendChild(box);
+
+    requestAnimationFrame(() => {
+      box.style.transform = 'scale(1)';
+    });
+
+    setTimeout(() => {
+      box.style.opacity = '0';
+      setTimeout(() => box.remove(), 360);
+    }, 650);
+  }
+
+  // HUD completo do modo AR
   function createAROverlay(dims, handlers) {
     const sp = getSpec();
     const wCm = Math.round(dims.w * 100);
@@ -152,7 +244,8 @@ v.addEventListener('pointerup',()=>{x=null});<\/script></body></html>`;
       flexDirection: 'column',
       justifyContent: 'space-between',
       padding: '16px 14px 22px',
-      pointerEvents: 'none',
+      pointerEvents: 'auto',
+      touchAction: 'none',
       fontFamily: 'Inter, system-ui, sans-serif',
       userSelect: 'none',
       WebkitUserSelect: 'none'
@@ -172,8 +265,8 @@ v.addEventListener('pointerup',()=>{x=null});<\/script></body></html>`;
     Object.assign(specPill.style, {
       padding: '8px 14px',
       borderRadius: '14px',
-      background: 'rgba(14, 14, 13, 0.82)',
-      border: '1px solid rgba(201, 162, 102, 0.4)',
+      background: 'rgba(14, 14, 13, 0.84)',
+      border: '1px solid rgba(201, 162, 102, 0.42)',
       backdropFilter: 'blur(10px)'
     });
 
@@ -181,22 +274,39 @@ v.addEventListener('pointerup',()=>{x=null});<\/script></body></html>`;
     exitBtn.type = 'button';
     exitBtn.textContent = 'Sair do AR';
     Object.assign(exitBtn.style, {
-      pointerEvents: 'auto',
       padding: '10px 16px',
       border: '1px solid rgba(255,255,255,0.2)',
       borderRadius: '999px',
-      background: 'rgba(14, 14, 13, 0.85)',
+      background: 'rgba(14, 14, 13, 0.86)',
       color: '#f3eee5',
       font: '600 13px Inter, system-ui, sans-serif',
       cursor: 'pointer',
       backdropFilter: 'blur(10px)'
     });
-    exitBtn.addEventListener('click', handlers.onExit);
+    exitBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      handlers.onExit();
+    });
 
     topBar.appendChild(specPill);
     topBar.appendChild(exitBtn);
 
-    // Centro/Base: aviso de reconhecimento de superfície + controles
+    // Mira central guia antes do toque
+    const centerReticle = document.createElement('div');
+    centerReticle.innerHTML = `
+      <div style="width:66px;height:66px;border:2px dashed rgba(201,162,102,0.85);border-radius:16px;display:grid;place-items:center;margin:0 auto 8px;background:rgba(14,14,13,0.22)">
+        <div style="width:8px;height:8px;border-radius:50%;background:#c9a266"></div>
+      </div>
+      <span style="display:inline-block;padding:6px 12px;border-radius:999px;background:rgba(14,14,13,0.82);color:#f3eee5;font-size:12px;border:1px solid rgba(255,255,255,0.14)">Toque no chão para focar e colocar o móvel</span>
+    `;
+    Object.assign(centerReticle.style, {
+      alignSelf: 'center',
+      textAlign: 'center',
+      pointerEvents: 'none',
+      transition: 'opacity 0.25s ease'
+    });
+
+    // Barra inferior: status + controles
     const bottomWrap = document.createElement('div');
     Object.assign(bottomWrap.style, {
       display: 'grid',
@@ -205,11 +315,11 @@ v.addEventListener('pointerup',()=>{x=null});<\/script></body></html>`;
     });
 
     const statusBadge = document.createElement('div');
-    statusBadge.textContent = 'Aponte a câmera para o chão ou parede...';
+    statusBadge.textContent = 'Aponte para o chão e toque na tela para focar o piso.';
     Object.assign(statusBadge.style, {
       padding: '8px 14px',
       borderRadius: '999px',
-      background: 'rgba(14, 14, 13, 0.84)',
+      background: 'rgba(14, 14, 13, 0.86)',
       border: '1px solid rgba(255, 255, 255, 0.14)',
       color: '#f3eee5',
       fontSize: '12.5px',
@@ -219,7 +329,6 @@ v.addEventListener('pointerup',()=>{x=null});<\/script></body></html>`;
 
     const controlsRow = document.createElement('div');
     Object.assign(controlsRow.style, {
-      pointerEvents: 'auto',
       display: 'flex',
       flexWrap: 'wrap',
       alignItems: 'center',
@@ -227,7 +336,7 @@ v.addEventListener('pointerup',()=>{x=null});<\/script></body></html>`;
       gap: '8px',
       padding: '8px 10px',
       borderRadius: '999px',
-      background: 'rgba(14, 14, 13, 0.86)',
+      background: 'rgba(14, 14, 13, 0.88)',
       border: '1px solid rgba(255, 255, 255, 0.14)',
       backdropFilter: 'blur(12px)'
     });
@@ -253,7 +362,6 @@ v.addEventListener('pointerup',()=>{x=null});<\/script></body></html>`;
       return b;
     };
 
-    // Setas de girar (esquerda e direita)
     const rotLeftBtn = makeActionBtn('↺', 'Girar móvel para a esquerda');
     const rotRightBtn = makeActionBtn('↻', 'Girar móvel para a direita');
     rotLeftBtn.style.fontSize = '18px';
@@ -268,6 +376,7 @@ v.addEventListener('pointerup',()=>{x=null});<\/script></body></html>`;
         holdTimer = 0;
       };
       btn.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
         e.preventDefault();
         handlers.onRotateStep(dir * THREE.MathUtils.degToRad(15));
         stopHold();
@@ -282,7 +391,6 @@ v.addEventListener('pointerup',()=>{x=null});<\/script></body></html>`;
     bindRotateButton(rotLeftBtn, -1);
     bindRotateButton(rotRightBtn, 1);
 
-    // Botão Fixar / Reposicionar móvel
     const lockBtn = makeActionBtn('Fixar móvel', 'Fixar móvel no local');
     Object.assign(lockBtn.style, {
       background: '#c9a266',
@@ -290,13 +398,14 @@ v.addEventListener('pointerup',()=>{x=null});<\/script></body></html>`;
       color: '#17130d',
       padding: '10px 18px'
     });
-    lockBtn.addEventListener('click', () => {
+    lockBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
       handlers.onToggleLock();
     });
 
-    // Botão Abrir portas / LED
     const doorsBtn = makeActionBtn('Abrir portas', 'Abrir portas ou acender LED');
-    doorsBtn.addEventListener('click', () => {
+    doorsBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
       handlers.onToggleDoors();
     });
 
@@ -309,14 +418,19 @@ v.addEventListener('pointerup',()=>{x=null});<\/script></body></html>`;
     bottomWrap.appendChild(controlsRow);
 
     overlay.appendChild(topBar);
+    overlay.appendChild(centerReticle);
     overlay.appendChild(bottomWrap);
     document.body.appendChild(overlay);
 
     return {
       overlay,
+      centerReticle,
       statusBadge,
       lockBtn,
       doorsBtn,
+      setPlacedUI(placed) {
+        centerReticle.style.opacity = placed ? '0' : '1';
+      },
       setLockedUI(locked) {
         if (locked) {
           lockBtn.textContent = 'Móvel fixado · Mover';
@@ -329,14 +443,14 @@ v.addEventListener('pointerup',()=>{x=null});<\/script></body></html>`;
           lockBtn.style.background = '#c9a266';
           lockBtn.style.borderColor = '#c9a266';
           lockBtn.style.color = '#17130d';
-          statusBadge.textContent = 'Mova o celular para posicionar no chão ou parede e toque em Fixar.';
+          statusBadge.textContent = 'Toque em outro ponto do chão para mover ou toque em Fixar móvel.';
         }
       }
     };
   }
 
-  // ---------- MODO AR REAL (WebXR immersive-ar com hit-test + âncora espacial) ----------
-  async function openWebXRMode(scene, camera, renderer, controls, furnitureRoot, plinth, dims) {
+  // ---------- MODO AR REAL (WebXR immersive-ar com toque para focar o chão + âncora 1:1) ----------
+  async function openWebXRMode(scene, camera, renderer, controls, furnitureRoot, plinth, cal) {
     const prevXrEnabled = renderer.xr.enabled;
     const prevCamPos = camera.position.clone();
     const prevCamNear = camera.near;
@@ -346,18 +460,22 @@ v.addEventListener('pointerup',()=>{x=null});<\/script></body></html>`;
     const prevRootPos = furnitureRoot.position.clone();
     const prevRootRot = furnitureRoot.rotation.clone();
     const prevRootScale = furnitureRoot.scale.clone();
+    const prevRootVisible = furnitureRoot.visible;
     const plinthWas = plinth ? plinth.visible : true;
 
+    let isPlaced = false;
     let isLocked = false;
     let userYaw = 0;
-    let hasSurface = false;
-    let lastFloorY = 0;
-    let lastHitResult = null;
+    let detectedFloorY = null;
+    let latestHitPos = null;
+    let latestHitResult = null;
     let activeAnchor = null;
-    let hitTestSource = null;
-    let hitTestSourceRequested = false;
+    let viewerHitSource = null;
+    let transientHitSource = null;
+    let sourcesRequested = false;
+    let pendingTapRaycast = null;
 
-    const lockedPos = new THREE.Vector3(0, 0, -1.6);
+    const anchorBasePos = new THREE.Vector3(0, -1.35, -1.6);
     const hitMatrix = new THREE.Matrix4();
     const hitPos = new THREE.Vector3();
     const hitQuat = new THREE.Quaternion();
@@ -366,30 +484,61 @@ v.addEventListener('pointerup',()=>{x=null});<\/script></body></html>`;
     const reticleMatrix = new THREE.Matrix4();
     const reticleQuat = new THREE.Quaternion();
     const reticleEuler = new THREE.Euler();
+    const raycaster = new THREE.Raycaster();
 
-    const reticle = createFloorReticle(dims);
+    const reticle = createFloorReticle(cal);
     scene.add(reticle);
 
-    const ui = createAROverlay(dims, {
+    // Sombra de contato realista no piso sob o móvel
+    const arShadowFloor = new THREE.Mesh(
+      new THREE.PlaneGeometry(Math.max(cal.w * 2.4, 2.5), Math.max(cal.d * 2.4, 2.5)),
+      new THREE.ShadowMaterial({ opacity: 0.36 })
+    );
+    arShadowFloor.rotation.x = -Math.PI / 2;
+    arShadowFloor.receiveShadow = true;
+    arShadowFloor.visible = false;
+    scene.add(arShadowFloor);
+
+    const applyFurnitureTransform = (baseFloorPoint) => {
+      anchorBasePos.copy(baseFloorPoint);
+      const rotatedOffset = cal.offset.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), userYaw);
+      furnitureRoot.position.set(
+        baseFloorPoint.x + rotatedOffset.x,
+        baseFloorPoint.y + rotatedOffset.y,
+        baseFloorPoint.z + rotatedOffset.z
+      );
+      furnitureRoot.rotation.set(0, userYaw, 0);
+      furnitureRoot.scale.copy(cal.scale);
+      furnitureRoot.visible = true;
+
+      arShadowFloor.position.set(baseFloorPoint.x, baseFloorPoint.y + 0.001, baseFloorPoint.z);
+      arShadowFloor.rotation.y = userYaw;
+      arShadowFloor.visible = true;
+    };
+
+    const ui = createAROverlay(cal, {
       onRotateStep(deltaRad) {
         userYaw += deltaRad;
-        furnitureRoot.rotation.y = userYaw;
+        if (isPlaced) {
+          applyFurnitureTransform(anchorBasePos);
+        }
       },
       async onToggleLock() {
+        if (!isPlaced) {
+          ui.statusBadge.textContent = 'Primeiro toque no chão na tela para posicionar o móvel.';
+          return;
+        }
         isLocked = !isLocked;
         ui.setLockedUI(isLocked);
 
         if (isLocked) {
-          lockedPos.copy(furnitureRoot.position);
           reticle.visible = false;
-
-          // Cria âncora WebXR no hardware para o móvel não sair do lugar mesmo mudando o foco
-          if (lastHitResult && typeof lastHitResult.createAnchor === 'function') {
+          if (latestHitResult && typeof latestHitResult.createAnchor === 'function') {
             try {
               if (activeAnchor && typeof activeAnchor.delete === 'function') {
                 activeAnchor.delete();
               }
-              activeAnchor = await lastHitResult.createAnchor();
+              activeAnchor = await latestHitResult.createAnchor();
             } catch (_) {
               activeAnchor = null;
             }
@@ -399,7 +548,6 @@ v.addEventListener('pointerup',()=>{x=null});<\/script></body></html>`;
             try { activeAnchor.delete(); } catch (_) {}
           }
           activeAnchor = null;
-          reticle.visible = hasSurface;
         }
       },
       onToggleDoors() {
@@ -408,32 +556,58 @@ v.addEventListener('pointerup',()=>{x=null});<\/script></body></html>`;
         }
       },
       onExit() {
-        if (session) {
-          session.end().catch(() => {});
-        }
+        if (session) session.end().catch(() => {});
       }
     });
 
-    // Arrastar com 1 dedo na tela gira o móvel suavemente
+    // Toque na tela (focar o chão) + arraste horizontal (girar)
+    let downX = 0;
+    let downY = 0;
     let dragX = null;
-    const onPointerDown = (e) => {
+    let moved = false;
+
+    ui.overlay.addEventListener('pointerdown', (e) => {
       if (e.target.closest('button')) return;
+      downX = e.clientX;
+      downY = e.clientY;
       dragX = e.clientX;
-    };
-    const onPointerMove = (e) => {
+      moved = false;
+    });
+
+    ui.overlay.addEventListener('pointermove', (e) => {
       if (dragX === null) return;
       const dx = e.clientX - dragX;
-      dragX = e.clientX;
-      userYaw += dx * 0.01;
-      furnitureRoot.rotation.y = userYaw;
-    };
-    const onPointerUp = () => {
+      if (Math.abs(e.clientX - downX) > 10 || Math.abs(e.clientY - downY) > 10) {
+        moved = true;
+      }
+      if (moved && isPlaced) {
+        dragX = e.clientX;
+        userYaw += dx * 0.012;
+        applyFurnitureTransform(anchorBasePos);
+      }
+    });
+
+    ui.overlay.addEventListener('pointerup', (e) => {
+      const wasTap = !moved && !e.target.closest('button');
       dragX = null;
-    };
-    ui.overlay.addEventListener('pointerdown', onPointerDown);
-    ui.overlay.addEventListener('pointermove', onPointerMove);
-    ui.overlay.addEventListener('pointerup', onPointerUp);
-    ui.overlay.addEventListener('pointercancel', onPointerUp);
+
+      if (wasTap) {
+        // Animação de foco estilo câmera de celular no ponto tocado
+        triggerScreenFocusAnimation(ui.overlay, e.clientX, e.clientY);
+
+        if (isLocked) {
+          ui.statusBadge.textContent = 'Móvel fixado! Toque em "Móvel fixado · Mover" para reposicionar.';
+          return;
+        }
+
+        // Solicita posicionamento imediato no ponto tocado do chão
+        pendingTapRaycast = {
+          ndcX: (e.clientX / Math.max(window.innerWidth, 1)) * 2 - 1,
+          ndcY: -(e.clientY / Math.max(window.innerHeight, 1)) * 2 + 1,
+          time: performance.now()
+        };
+      }
+    });
 
     let session;
     try {
@@ -444,6 +618,7 @@ v.addEventListener('pointerup',()=>{x=null});<\/script></body></html>`;
       });
     } catch (err) {
       reticle.removeFromParent();
+      arShadowFloor.removeFromParent();
       ui.overlay.remove();
       throw err;
     }
@@ -467,18 +642,20 @@ v.addEventListener('pointerup',()=>{x=null});<\/script></body></html>`;
     camera.near = 0.02;
     camera.updateProjectionMatrix();
 
-    // Posição inicial visível 1.6m à frente até o chão ser detectado
-    furnitureRoot.position.set(0, -0.45, -1.6);
-    furnitureRoot.rotation.set(0, 0, 0);
-    furnitureRoot.scale.set(1, 1, 1);
+    // Começa oculto até o usuário tocar no chão para focar
+    furnitureRoot.visible = false;
 
     await renderer.xr.setSession(session);
 
     const onSessionEnd = () => {
       renderer.setAnimationLoop(null);
-      if (hitTestSource) {
-        try { hitTestSource.cancel(); } catch (_) {}
-        hitTestSource = null;
+      if (viewerHitSource) {
+        try { viewerHitSource.cancel(); } catch (_) {}
+        viewerHitSource = null;
+      }
+      if (transientHitSource) {
+        try { transientHitSource.cancel(); } catch (_) {}
+        transientHitSource = null;
       }
       if (activeAnchor && typeof activeAnchor.delete === 'function') {
         try { activeAnchor.delete(); } catch (_) {}
@@ -486,6 +663,7 @@ v.addEventListener('pointerup',()=>{x=null});<\/script></body></html>`;
       }
 
       reticle.removeFromParent();
+      arShadowFloor.removeFromParent();
       ui.overlay.remove();
       document.body.classList.remove('ar-active');
 
@@ -495,6 +673,7 @@ v.addEventListener('pointerup',()=>{x=null});<\/script></body></html>`;
       camera.position.copy(prevCamPos);
       camera.updateProjectionMatrix();
 
+      furnitureRoot.visible = prevRootVisible;
       furnitureRoot.position.copy(prevRootPos);
       furnitureRoot.rotation.copy(prevRootRot);
       furnitureRoot.scale.copy(prevRootScale);
@@ -516,85 +695,143 @@ v.addEventListener('pointerup',()=>{x=null});<\/script></body></html>`;
       if (!frame) return;
 
       const referenceSpace = renderer.xr.getReferenceSpace();
+      const xrCam = renderer.xr.getCamera(camera);
+      const camWorldPos = new THREE.Vector3().setFromMatrixPosition(xrCam.matrixWorld);
 
-      if (!hitTestSourceRequested && referenceSpace) {
-        hitTestSourceRequested = true;
+      if (!sourcesRequested && referenceSpace) {
+        sourcesRequested = true;
         session.requestReferenceSpace('viewer').then((viewerSpace) => {
-          session.requestHitTestSource({ space: viewerSpace }).then((source) => {
-            hitTestSource = source;
+          session.requestHitTestSource({ space: viewerSpace }).then((src) => {
+            viewerHitSource = src;
           }).catch(() => {});
         }).catch(() => {});
+
+        if (typeof session.requestHitTestSourceForTransientInput === 'function') {
+          session.requestHitTestSourceForTransientInput({ profile: 'generic-touchscreen' }).then((src) => {
+            transientHitSource = src;
+          }).catch(() => {});
+        }
       }
 
-      // 1. Se o móvel está FIXADO, mantém na âncora espacial exata (não acompanha a câmera)
-      if (isLocked) {
+      // 1. Leitura contínua do chão (limita distância a 4.5m para evitar alvos distantes fora do cômodo)
+      if (!isLocked && viewerHitSource && referenceSpace) {
+        const results = frame.getHitTestResults(viewerHitSource);
+        for (let i = 0; i < results.length; i++) {
+          const hit = results[i];
+          const pose = hit.getPose(referenceSpace);
+          if (!pose) continue;
+
+          hitMatrix.fromArray(pose.transform.matrix);
+          hitMatrix.decompose(hitPos, hitQuat, hitScale);
+          const distToCam = hitPos.distanceTo(camWorldPos);
+          if (distToCam < 0.35 || distToCam > 4.5) continue;
+
+          surfaceNormal.set(0, 1, 0).applyQuaternion(hitQuat).normalize();
+          if (surfaceNormal.y > 0.72) {
+            detectedFloorY = hitPos.y;
+            latestHitPos = hitPos.clone();
+            latestHitResult = hit;
+
+            reticleEuler.set(0, userYaw, 0);
+            reticleQuat.setFromEuler(reticleEuler);
+            reticleMatrix.compose(hitPos, reticleQuat, new THREE.Vector3(1, 1, 1));
+            reticle.matrix.copy(reticleMatrix);
+            reticle.visible = true;
+
+            if (!isPlaced) {
+              ui.statusBadge.textContent = 'Chão reconhecido! Toque na tela para focar e colocar o móvel.';
+            }
+            break;
+          }
+        }
+      }
+
+      // 2. Processa o toque na tela ("focar o chão") para colocar/mover o móvel exatamente no ponto tocado
+      if (!isLocked && pendingTapRaycast && referenceSpace) {
+        let placedThisFrame = false;
+
+        // Tenta primeiro hit-test direto no ponto tocado da tela
+        if (transientHitSource) {
+          const tResults = frame.getHitTestResultsForTransientInput(transientHitSource);
+          if (tResults.length > 0 && tResults[0].results && tResults[0].results.length > 0) {
+            const tHit = tResults[0].results[0];
+            const tPose = tHit.getPose(referenceSpace);
+            if (tPose) {
+              hitMatrix.fromArray(tPose.transform.matrix);
+              hitMatrix.decompose(hitPos, hitQuat, hitScale);
+              const dist = hitPos.distanceTo(camWorldPos);
+              if (dist >= 0.35 && dist <= 4.5) {
+                surfaceNormal.set(0, 1, 0).applyQuaternion(hitQuat).normalize();
+                if (surfaceNormal.y > 0.65) {
+                  detectedFloorY = hitPos.y;
+                } else if (detectedFloorY !== null) {
+                  hitPos.y = detectedFloorY;
+                }
+                latestHitResult = tHit;
+                applyFurnitureTransform(hitPos);
+                placedThisFrame = true;
+              }
+            }
+          }
+        }
+
+        // Se o hit-test de toque não retornou no mesmo frame, projeta o raio do toque sobre o plano do chão detectado
+        if (!placedThisFrame) {
+          const floorY = detectedFloorY !== null ? detectedFloorY : (camWorldPos.y - 1.35);
+          raycaster.setFromCamera({ x: pendingTapRaycast.ndcX, y: pendingTapRaycast.ndcY }, xrCam);
+          const floorPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -floorY);
+          const targetPt = new THREE.Vector3();
+
+          if (raycaster.ray.intersectPlane(floorPlane, targetPt)) {
+            const flatOffset = new THREE.Vector2(targetPt.x - camWorldPos.x, targetPt.z - camWorldPos.z);
+            const len = flatOffset.length();
+            if (len < 0.75) {
+              flatOffset.normalize().multiplyScalar(0.95);
+              targetPt.x = camWorldPos.x + flatOffset.x;
+              targetPt.z = camWorldPos.z + flatOffset.y;
+            } else if (len > 3.6) {
+              flatOffset.normalize().multiplyScalar(3.6);
+              targetPt.x = camWorldPos.x + flatOffset.x;
+              targetPt.z = camWorldPos.z + flatOffset.y;
+            }
+            targetPt.y = floorY;
+            applyFurnitureTransform(targetPt);
+            placedThisFrame = true;
+          } else if (latestHitPos) {
+            applyFurnitureTransform(latestHitPos);
+            placedThisFrame = true;
+          }
+        }
+
+        if (placedThisFrame) {
+          isPlaced = true;
+          pendingTapRaycast = null;
+          ui.setPlacedUI(true);
+          ui.statusBadge.textContent = 'Móvel posicionado em 1:1! Gire nas setas ou toque em Fixar móvel.';
+        } else if (performance.now() - pendingTapRaycast.time > 450) {
+          pendingTapRaycast = null;
+        }
+      }
+
+      // 3. Se o móvel estiver FIXADO, mantém travado na âncora espacial do mundo real
+      if (isLocked && isPlaced) {
         if (activeAnchor && referenceSpace) {
           const anchorPose = frame.getPose(activeAnchor.anchorSpace, referenceSpace);
           if (anchorPose) {
             hitMatrix.fromArray(anchorPose.transform.matrix);
             hitPos.setFromMatrixPosition(hitMatrix);
-            lockedPos.copy(hitPos);
+            applyFurnitureTransform(hitPos);
           }
         }
-        furnitureRoot.position.copy(lockedPos);
-        furnitureRoot.rotation.set(0, userYaw, 0);
-        furnitureRoot.scale.set(1, 1, 1);
         reticle.visible = false;
-      }
-      // 2. Enquanto NÃO fixado, reconhece chão e paredes e posiciona o móvel em escala real 1:1
-      else if (hitTestSource && referenceSpace) {
-        const results = frame.getHitTestResults(hitTestSource);
-        if (results.length > 0) {
-          const hit = results[0];
-          const pose = hit.getPose(referenceSpace);
-          if (pose) {
-            lastHitResult = hit;
-            hitMatrix.fromArray(pose.transform.matrix);
-            hitMatrix.decompose(hitPos, hitQuat, hitScale);
-            surfaceNormal.set(0, 1, 0).applyQuaternion(hitQuat).normalize();
-
-            const isFloor = surfaceNormal.y > 0.72;
-
-            if (isFloor) {
-              lastFloorY = hitPos.y;
-              furnitureRoot.position.copy(hitPos);
-              if (!hasSurface) {
-                hasSurface = true;
-                ui.statusBadge.textContent = 'Chão reconhecido! Ajuste o giro e toque em Fixar móvel.';
-              }
-              reticleEuler.set(0, userYaw, 0);
-              reticleQuat.setFromEuler(reticleEuler);
-              reticleMatrix.compose(hitPos, reticleQuat, new THREE.Vector3(1, 1, 1));
-              reticle.matrix.copy(reticleMatrix);
-              reticle.visible = true;
-            } else {
-              // Parede detectada: encosta a traseira do móvel na parede e mantém o pé no piso
-              const wallYaw = Math.atan2(surfaceNormal.x, surfaceNormal.z);
-              userYaw = wallYaw;
-              const snappedPos = hitPos.clone().addScaledVector(surfaceNormal, dims.d * 0.5 + 0.01);
-              snappedPos.y = hasSurface ? lastFloorY : hitPos.y;
-              furnitureRoot.position.copy(snappedPos);
-
-              if (!hasSurface) {
-                hasSurface = true;
-                ui.statusBadge.textContent = 'Parede reconhecida! Móvel encostado — toque em Fixar móvel.';
-              }
-              reticle.matrix.fromArray(pose.transform.matrix);
-              reticle.visible = true;
-            }
-
-            furnitureRoot.rotation.set(0, userYaw, 0);
-            furnitureRoot.scale.set(1, 1, 1);
-          }
-        }
       }
 
       renderer.render(scene, camera);
     });
   }
 
-  // ---------- FALLBACK (câmera traseira 1x + giroscópio se WebXR não estiver disponível) ----------
-  async function openFallbackCameraAR(scene, camera, renderer, controls, furnitureRoot, plinth, dims) {
+  // ---------- FALLBACK (câmera traseira + toque para focar o chão + giroscópio) ----------
+  async function openFallbackCameraAR(scene, camera, renderer, furnitureRoot, plinth, cal) {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       alert('Este navegador não suporta Realidade Aumentada nem acesso à câmera.');
       return;
@@ -631,8 +868,13 @@ v.addEventListener('pointerup',()=>{x=null});<\/script></body></html>`;
     const prevCanvasStyle = renderer.domElement.getAttribute('style') || '';
     const prevSceneBg = scene.background;
     const prevCamPos = camera.position.clone();
+    const prevCamQuat = camera.quaternion.clone();
+    const prevCamFov = camera.fov;
+    const prevCamNear = camera.near;
     const prevRootPos = furnitureRoot.position.clone();
     const prevRootRot = furnitureRoot.rotation.clone();
+    const prevRootScale = furnitureRoot.scale.clone();
+    const prevRootVisible = furnitureRoot.visible;
     const plinthWas = plinth ? plinth.visible : true;
 
     scene.background = null;
@@ -679,23 +921,57 @@ v.addEventListener('pointerup',()=>{x=null});<\/script></body></html>`;
     });
     stage.insertBefore(video, stage.firstChild);
 
+    // Câmera virtual na altura dos olhos (1.50m) e lente 58° equivalente à câmera 1x do celular
+    camera.fov = 58;
+    camera.near = 0.02;
+    camera.position.set(0, 1.5, 0);
+    camera.rotation.set(0, 0, 0);
+    camera.updateProjectionMatrix();
+
+    furnitureRoot.visible = false;
+
+    let isPlaced = false;
     let isLocked = false;
     let userYaw = 0;
     let baseAlpha = null;
-    let currentAlpha = 0;
+    let curAlpha = 0;
+    let curBeta = 65;
+    const placedFloorPos = new THREE.Vector3(0, 0, -1.7);
+    const raycaster = new THREE.Raycaster();
+
+    const applyFallbackTransform = () => {
+      const rotatedOffset = cal.offset.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), userYaw);
+      furnitureRoot.position.set(
+        placedFloorPos.x + rotatedOffset.x,
+        placedFloorPos.y + rotatedOffset.y,
+        placedFloorPos.z + rotatedOffset.z
+      );
+      furnitureRoot.rotation.set(0, userYaw, 0);
+      furnitureRoot.scale.copy(cal.scale);
+      furnitureRoot.visible = true;
+    };
 
     const onOrientation = (ev) => {
-      if (typeof ev.alpha !== 'number') return;
-      if (baseAlpha === null) baseAlpha = ev.alpha;
-      currentAlpha = THREE.MathUtils.degToRad(ev.alpha - baseAlpha);
+      if (typeof ev.alpha === 'number') {
+        if (baseAlpha === null) baseAlpha = ev.alpha;
+        curAlpha = THREE.MathUtils.degToRad(ev.alpha - baseAlpha);
+      }
+      if (typeof ev.beta === 'number') {
+        curBeta = ev.beta;
+      }
     };
     window.addEventListener('deviceorientation', onOrientation);
 
-    const ui = createAROverlay(dims, {
+    const ui = createAROverlay(cal, {
       onRotateStep(deltaRad) {
         userYaw += deltaRad;
+        if (isPlaced) applyFallbackTransform();
       },
       onToggleLock() {
+        if (!isPlaced) {
+          ui.statusBadge.textContent = 'Toque no chão na tela para focar antes de fixar.';
+          return;
+        }
         isLocked = !isLocked;
         ui.setLockedUI(isLocked);
       },
@@ -706,7 +982,32 @@ v.addEventListener('pointerup',()=>{x=null});<\/script></body></html>`;
         cleanup();
       }
     });
-    ui.statusBadge.textContent = 'Modo câmera 1:1 · Use as setas para girar e Fixar móvel.';
+
+    ui.overlay.addEventListener('pointerup', (e) => {
+      if (e.target.closest('button')) return;
+      triggerScreenFocusAnimation(ui.overlay, e.clientX, e.clientY);
+      if (isLocked) return;
+
+      const ndcX = (e.clientX / Math.max(window.innerWidth, 1)) * 2 - 1;
+      const ndcY = -(e.clientY / Math.max(window.innerHeight, 1)) * 2 + 1;
+      raycaster.setFromCamera({ x: ndcX, y: ndcY }, camera);
+
+      const floorPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+      const hit = new THREE.Vector3();
+      if (raycaster.ray.intersectPlane(floorPlane, hit)) {
+        const dist = Math.hypot(hit.x, hit.z);
+        const clampedDist = THREE.MathUtils.clamp(dist, 0.9, 3.2);
+        const dir = new THREE.Vector2(hit.x, hit.z).normalize();
+        placedFloorPos.set(dir.x * clampedDist, 0, dir.y * clampedDist);
+      } else {
+        placedFloorPos.set(0, 0, -1.7);
+      }
+
+      isPlaced = true;
+      ui.setPlacedUI(true);
+      applyFallbackTransform();
+      ui.statusBadge.textContent = 'Móvel posicionado em 1:1! Gire nas setas ou toque em Fixar móvel.';
+    });
 
     let raf = 0;
     const loop = () => {
@@ -717,8 +1018,15 @@ v.addEventListener('pointerup',()=>{x=null});<\/script></body></html>`;
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
 
-      furnitureRoot.scale.set(1, 1, 1);
-      furnitureRoot.rotation.y = isLocked ? userYaw - currentAlpha : userYaw;
+      if (isLocked) {
+        const pitch = THREE.MathUtils.degToRad(THREE.MathUtils.clamp(curBeta - 65, -45, 45));
+        camera.rotation.order = 'YXZ';
+        camera.rotation.y = curAlpha;
+        camera.rotation.x = pitch;
+      } else {
+        camera.rotation.set(-0.32, 0, 0);
+      }
+
       renderer.render(scene, camera);
     };
     loop();
@@ -745,9 +1053,16 @@ v.addEventListener('pointerup',()=>{x=null});<\/script></body></html>`;
       }
 
       scene.background = prevSceneBg;
+      camera.fov = prevCamFov;
+      camera.near = prevCamNear;
       camera.position.copy(prevCamPos);
+      camera.quaternion.copy(prevCamQuat);
+      camera.updateProjectionMatrix();
+
+      furnitureRoot.visible = prevRootVisible;
       furnitureRoot.position.copy(prevRootPos);
       furnitureRoot.rotation.copy(prevRootRot);
+      furnitureRoot.scale.copy(prevRootScale);
       if (plinth) plinth.visible = plinthWas;
       if (ctx && typeof ctx.onAfterCapture === 'function') ctx.onAfterCapture();
       window.dispatchEvent(new Event('resize'));
@@ -775,14 +1090,13 @@ v.addEventListener('pointerup',()=>{x=null});<\/script></body></html>`;
       } catch (_) {}
     }
 
-    const dims = normalizeRealWorldScale(furnitureRoot);
+    const cal = calibrateRealWorld1to1(furnitureRoot);
 
-    // Tenta primeiro WebXR immersive-ar real (reconhecimento de chão/paredes + âncora espacial)
     if (navigator.xr && typeof navigator.xr.isSessionSupported === 'function') {
       try {
         const supported = await navigator.xr.isSessionSupported('immersive-ar');
         if (supported) {
-          await openWebXRMode(scene, camera, renderer, controls, furnitureRoot, plinth, dims);
+          await openWebXRMode(scene, camera, renderer, controls, furnitureRoot, plinth, cal);
           return;
         }
       } catch (err) {
@@ -790,8 +1104,7 @@ v.addEventListener('pointerup',()=>{x=null});<\/script></body></html>`;
       }
     }
 
-    // Fallback se o navegador não suportar WebXR
-    await openFallbackCameraAR(scene, camera, renderer, controls, furnitureRoot, plinth, dims);
+    await openFallbackCameraAR(scene, camera, renderer, furnitureRoot, plinth, cal);
   }
 
   return { openARMode, open360Studio };
