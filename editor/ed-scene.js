@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { FINISHES, PAINT_BUCKETS, createWoodTexturesFromConfig, accMaterial, isAcc, partGeometry, rotRad } from './shared.js';
+import { FINISHES, PAINT_BUCKETS, createWoodTexturesFromConfig, accMaterial, isAcc, partGeometry, rotRad } from '../data/shared.js';
 import { S } from './ed-state.js';
 
 export const stage = document.getElementById('edStage');
