@@ -1,6 +1,6 @@
 // Painel do editor: ferramentas, peça selecionada, biblioteca, acessórios, cores, uniões e lista de peças.
-import { FINISHES, PAINT_BUCKETS, isAcc } from './shared.js';
-import { ACC, ACC_CATS } from './accessories.js';
+import { FINISHES, PAINT_BUCKETS, isAcc } from '../data/shared.js';
+import { ACC, ACC_CATS } from '../data/accessories.js';
 import { S, r1, uid, norm, change, commit, ensureIds, isLocked, snap } from './ed-state.js';
 import { rebuild, drawMarks, resize } from './ed-scene.js';
 import { applyMode } from './ed-interact.js';
