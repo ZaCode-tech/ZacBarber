@@ -1,11 +1,3 @@
-// Dados compartilhados
-import './data/shared.js';
-import './data/furniture.js';
-import './data/accessories.js';
-import './data/catalog.js';
-import './data/bom.js';
-
-// Módulos do Editor 3D
 import './editor/ed-state.js';
 import './editor/ed-geometry.js';
 import './editor/ed-scene.js';
