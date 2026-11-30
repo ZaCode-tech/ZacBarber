@@ -1,15 +1,15 @@
-import { initARAnd360 } from './ar-and-360.js';
+import { initARAnd360 } from '../ar-and-360.js';
 import * as THREE from 'three';
-import { FINISHES } from './shared.js';
-import { computeBOM, countScrews } from './bom.js';
-import { S } from './core-state.js';
-import { camera, controls, dimensionLinesGroup, furnitureRoot, plinth, renderer, scene } from './core-scene.js';
-import { woodDust } from './core-dust.js';
+import { FINISHES } from '../data/shared.js';
+import { computeBOM, countScrews } from '../data/bom.js';
+import { S } from '../core/core-state.js';
+import { camera, controls, dimensionLinesGroup, furnitureRoot, plinth, renderer, scene } from '../core/core-scene.js';
+import { woodDust } from '../core/core-dust.js';
 import { painterTooltip, toggleDoorsOrLedAction } from './app-events.js';
-import { brush3D } from './core-paint3d.js';
-import { setHoveredPaintPart } from './mode-painter.js';
+import { brush3D } from '../core/core-paint3d.js';
+import { setHoveredPaintPart } from '../mode/mode-painter.js';
 import { assemblyStatus, explodeRange, syncPartsTransformsImmediate } from './app-engine.js';
-import { setHardwareVisible } from './mode-hardware.js';
+import { setHardwareVisible } from '../mode/mode-hardware.js';
 import { animate, clock } from './app-loop.js';
 
 
