@@ -1,11 +1,11 @@
 import * as THREE from 'three';
-import { S } from './core-state.js';
-import { camera, container, controls, dimensionLinesGroup, furnitureRoot, renderer } from './core-scene.js';
-import { brush3D } from './core-paint3d.js';
-import { applyPaintToPart, paintAllPartsWithActiveBucket, resetAllPaintedParts, setHoveredPaintPart } from './mode-painter.js';
-import { setHardwareVisible } from './mode-hardware.js';
+import { S } from '../core/core-state.js';
+import { camera, container, controls, dimensionLinesGroup, furnitureRoot, renderer } from '../core/core-scene.js';
+import { brush3D } from '../core/core-paint3d.js';
+import { applyPaintToPart, paintAllPartsWithActiveBucket, resetAllPaintedParts, setHoveredPaintPart } from '../mode/mode-painter.js';
+import { setHardwareVisible } from '../mode/mode-hardware.js';
 import { applyFinish, assemblyStatus, doorsBtn, doorsBtnText, explodeRange, runCreator, triggerFullAssembly, updateStepChips } from './app-engine.js';
-import { ledStripMat } from './core-materials.js';
+import { ledStripMat } from '../core/core-materials.js';
 
 
 
