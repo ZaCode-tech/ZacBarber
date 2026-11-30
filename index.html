@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ZacFurniture, móveis sob medida vistos em 3D antes de existir</title>
+  <title>ZacFurniture — Móveis sob medida vistos em 3D antes de existir</title>
   <meta name="description" content="Monte seu móvel em 3D, veja parafusos e dobradiças no projeto e peça pelo WhatsApp. Marcenaria e serralheria sob medida." />
   <meta name="theme-color" content="#0e0e0d" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=7" />
+  <link rel="stylesheet" href="./style.css?v=9" />
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" />
   <script type="importmap">
   { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
@@ -18,26 +18,37 @@
 <body>
   <a class="skip" href="#planejador">Ir para o configurador</a>
 
-  <header class="topbar">
+  <header class="topbar" id="topbar">
     <a href="#inicio" class="brand" aria-label="ZacFurniture, início">
-      <svg class="brand-mark" width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true"><rect x="2" y="2" width="24" height="24" rx="6" stroke="currentColor" stroke-width="2"/><path d="M9 2V14H2M19 26V14H26" stroke="currentColor" stroke-width="2"/><rect x="11" y="11" width="6" height="6" rx="1.5" fill="currentColor"/></svg>
+      <svg class="brand-mark" width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+        <rect x="2" y="2" width="24" height="24" rx="6" stroke="currentColor" stroke-width="2"/>
+        <path d="M9 2V14H2M19 26V14H26" stroke="currentColor" stroke-width="2"/>
+        <rect x="11" y="11" width="6" height="6" rx="1.5" fill="currentColor"/>
+      </svg>
       <span class="brand-name">Zac<b>Furniture</b></span>
     </a>
+
     <nav class="nav" aria-label="Navegação principal">
       <a href="#planejador">Configurador</a>
       <a href="#catalogo">Catálogo</a>
       <a href="#como-funciona">Como funciona</a>
       <a href="editor.html">Modo Editor</a>
     </nav>
+
     <div class="topbar-actions">
-      <a href="#contato" class="btn btn-accent">Pedir orçamento</a>
-      <button class="menu-toggle" id="menuToggle" aria-label="Abrir menu" aria-expanded="false" aria-controls="mobileDrawer"><span></span><span></span></button>
+      <a href="#contato" class="btn btn-accent btn-anim">Pedir orçamento</a>
+      <button class="menu-toggle" id="menuToggle" aria-label="Abrir menu" aria-expanded="false" aria-controls="mobileDrawer">
+        <span></span><span></span><span></span>
+      </button>
     </div>
   </header>
 
   <div class="drawer-backdrop" id="drawerBackdrop"></div>
   <aside class="side-drawer" id="mobileDrawer" aria-label="Menu">
-    <button type="button" class="drawer-close" id="drawerClose" aria-label="Fechar menu">Fechar</button>
+    <div class="drawer-top">
+      <span class="brand-name">Zac<b>Furniture</b></span>
+      <button type="button" class="drawer-close" id="drawerClose" aria-label="Fechar menu">Fechar</button>
+    </div>
     <nav class="drawer-links">
       <a href="#planejador" class="mobile-link">Configurador</a>
       <a href="#catalogo" class="mobile-link">Catálogo</a>
@@ -49,19 +60,24 @@
   </aside>
 
   <main>
-    <!-- HERO: título à esquerda, o móvel em 3D à direita -->
+    <!-- HERO: apresentação à esquerda, palco 3D interativo à direita -->
     <section id="inicio" class="hero container">
       <div class="hero-copy card">
-        <p class="label">Marcenaria e serralheria sob medida</p>
+        <span class="eyebrow-pill"><i aria-hidden="true"></i>Marcenaria e serralheria sob medida</span>
         <h1 id="heroTitle">Móveis sob medida, vistos antes de existir.</h1>
-        <p class="lead">Monte em 3D, veja cada parafuso e peça pelo WhatsApp.</p>
-        <div class="actions">
-          <a href="#planejador" class="btn btn-accent btn-lg">Montar meu móvel</a>
-          <a href="#catalogo" class="btn btn-line btn-lg">Ver catálogo</a>
+        <p class="lead">Monte em 3D, confira medidas e ferragens na hora e envie direto para o marceneiro.</p>
+        <div class="actions hero-actions">
+          <a href="#planejador" class="btn btn-accent btn-lg btn-anim">Montar meu móvel</a>
+          <a href="#catalogo" class="btn btn-line btn-lg btn-anim">Ver catálogo</a>
+        </div>
+        <div class="hero-metrics">
+          <div><strong>360°</strong><span>Visualização livre</span></div>
+          <div><strong>22 mm</strong><span>Plano de corte</span></div>
+          <div><strong>100%</strong><span>Sob medida</span></div>
         </div>
       </div>
 
-      <div class="stage-wrapper">
+      <div class="stage-wrapper" id="stageAnchor">
         <div class="mode-tabs" id="modeTabsBar" role="toolbar" aria-label="Modos de visualização">
           <button type="button" class="mode-tab active" id="quickViewModeBtn" aria-pressed="true">Vista estúdio</button>
           <button type="button" class="mode-tab" id="detailModeBtn" aria-pressed="false">Modo detalhado</button>
@@ -101,32 +117,38 @@
           <div class="stage-viewport">
             <div class="stage-top">
               <span class="finish-tag" id="currentFinishLabel">Espresso e Quartzo Aveia</span>
-              <button type="button" class="pill" id="arCameraBtn" title="Ver o móvel em escala real no ambiente">Escala real (AR)</button>
+              <button type="button" class="pill pill-ar" id="arCameraBtn" title="Ver o móvel em escala real no ambiente">Escala real (AR)</button>
             </div>
-            <p class="stage-hint" id="stageHint">Arraste para girar. Toque na porta para abrir.</p>
+            <div class="stage-toast" id="stageToast" role="status" aria-live="polite">Móvel atualizado em 3D</div>
+            <p class="stage-hint" id="stageHint">Arraste para girar · Toque na porta para abrir</p>
             <div class="painter-hover-tag hidden" id="painterTooltip"></div>
             <div class="dimension-overlay hidden" id="dimensionOverlay" aria-hidden="true"></div>
             <div id="canvasContainer" class="canvas-container" aria-label="Móvel em 3D, interativo"></div>
           </div>
 
           <div class="stage-controls">
-            <div class="control-row">
+            <div class="control-row control-row-main">
               <button class="pill" id="replayBtn" type="button">Montar</button>
-              <label class="range-label" for="explodeRange">Vista explodida
+              <label class="range-label" for="explodeRange">
+                <span>Vista explodida</span>
                 <input type="range" id="explodeRange" min="0" max="100" value="0" />
               </label>
-              <button class="pill" id="doorsBtn" type="button"><span id="doorsBtnText">Abrir portas</span></button>
-              <button class="pill" id="stageSave360Btn" type="button">360°</button>
+              <div class="control-pair">
+                <button class="pill" id="doorsBtn" type="button"><span id="doorsBtnText">Abrir portas</span></button>
+                <button class="pill" id="stageSave360Btn" type="button">360°</button>
+              </div>
             </div>
-            <div class="control-row">
+
+            <div class="control-row control-row-steps">
               <div class="steps-mini">
                 <span class="label">Etapas: <b id="assemblyStatus">Montado</b></span>
                 <button class="step-chip active" data-stage="0.35" type="button">Estrutura e base</button>
                 <button class="step-chip" data-stage="1" type="button">Frentes e tampo</button>
               </div>
-              <button class="btn btn-accent" id="animateBuildBtn" type="button">Simular montagem</button>
+              <button class="btn btn-accent btn-sm btn-anim" id="animateBuildBtn" type="button">Simular montagem</button>
             </div>
-            <div class="control-row">
+
+            <div class="control-row control-row-finish">
               <span class="label">Tom da madeira</span>
               <div class="swatch-row" role="radiogroup" aria-label="Tom base da madeira">
                 <button class="swatch-btn active" data-finish="espresso" style="--swatch-color: #2b1d14" aria-label="Nogueira profunda" title="Nogueira profunda"></button>
@@ -140,20 +162,30 @@
     </section>
 
     <section class="strip container" aria-label="O que fazemos">
-      <div class="card mini"><strong>Marcenaria</strong><span>Armários, camas, mesas e painéis</span></div>
-      <div class="card mini"><strong>Serralheria</strong><span>Metalon com tampo de madeira</span></div>
-      <div class="card mini"><strong>Projeto em 3D</strong><span>Medidas, ferragens e pintura</span></div>
-      <div class="card mini"><strong>Atendimento</strong><span>WhatsApp (21) 98281-4880</span></div>
+      <div class="card mini"><span class="mini-dot"></span><strong>Marcenaria</strong><span>Armários, camas, mesas e painéis</span></div>
+      <div class="card mini"><span class="mini-dot"></span><strong>Serralheria</strong><span>Metalon com tampo de madeira</span></div>
+      <div class="card mini"><span class="mini-dot"></span><strong>Projeto em 3D</strong><span>Medidas, ferragens e pintura</span></div>
+      <div class="card mini"><span class="mini-dot"></span><strong>Atendimento</strong><span>WhatsApp (21) 98281-4880</span></div>
     </section>
 
     <!-- CONFIGURADOR -->
     <section id="planejador" class="section container">
-      <header class="section-head"><h2>Descreva o móvel</h2><p class="label">O 3D muda na hora, lá em cima</p></header>
+      <header class="section-head">
+        <div>
+          <h2>Descreva o móvel</h2>
+          <p class="label">Digite o que precisa ou escolha um modelo pronto abaixo</p>
+        </div>
+        <span class="badge">Sobe para o 3D ao criar</span>
+      </header>
+
       <div class="card creator">
         <div class="creator-top">
           <label for="customPrompt" class="creator-title">O que você quer criar?</label>
+          <span class="note">Pressione Enter ou clique em Criar em 3D</span>
         </div>
+
         <textarea id="customPrompt" rows="2" placeholder="Ex.: balcão ripado de 180 cm com LED frio, divisória e prateleira atrás"></textarea>
+
         <div class="chips" aria-label="Atalhos">
           <button type="button" class="idea-chip active" data-w="120" data-h="85" data-d="56" data-idea="Quero criar um armário de pia com cuba inox e prateleira interna">Armário de pia</button>
           <button type="button" class="idea-chip" data-w="200" data-h="220" data-d="58" data-idea="Quero criar um guarda-roupa com cabideiro, maleiro e gavetas">Guarda-roupa</button>
@@ -161,16 +193,19 @@
           <button type="button" class="idea-chip" data-w="180" data-h="94" data-d="56" data-idea="Quero criar um balcão ripado com iluminação LED quente">Balcão ripado</button>
           <button type="button" class="idea-chip" data-w="140" data-h="190" data-d="38" data-idea="Quero criar uma estante com nichos e portas inferiores">Estante</button>
         </div>
+
         <div class="dims" id="dimensionsRow">
           <div class="field"><label for="dimWidth">Largura (cm)</label><input type="number" id="dimWidth" min="40" max="450" placeholder="120" /></div>
           <div class="field"><label for="dimHeight">Altura (cm)</label><input type="number" id="dimHeight" min="40" max="300" placeholder="85" /></div>
           <div class="field"><label for="dimDepth">Profundidade (cm)</label><input type="number" id="dimDepth" min="25" max="120" placeholder="56" /></div>
         </div>
-        <div class="actions">
-          <button type="button" class="btn btn-accent btn-lg" id="generateFurnitureBtn">Criar em 3D</button>
-          <button type="button" class="btn btn-line btn-lg" id="openEditorBtn">Abrir no Modo Editor</button>
-          <button type="button" class="btn btn-ghost btn-lg" id="surpriseFurnitureBtn">Sugestão do ateliê</button>
+
+        <div class="actions creator-actions">
+          <button type="button" class="btn btn-accent btn-lg btn-anim" id="generateFurnitureBtn">Criar em 3D</button>
+          <button type="button" class="btn btn-line btn-lg btn-anim" id="openEditorBtn">Abrir no Modo Editor</button>
+          <button type="button" class="btn btn-ghost btn-lg btn-anim" id="surpriseFurnitureBtn">Sugestão do ateliê</button>
         </div>
+
         <p class="specs" id="generatedSpecs">Projeto ativo: <strong>Armário de pia</strong>, 120 x 85 x 56 cm, 2 portas e prateleira</p>
       </div>
     </section>
@@ -203,7 +238,7 @@
         </div>
       </div>
       <div class="cat-grid" id="catalogGrid"></div>
-      <button type="button" class="btn btn-line cat-more" id="catalogMore">Ver mais modelos</button>
+      <button type="button" class="btn btn-line cat-more btn-anim" id="catalogMore">Ver mais modelos</button>
     </section>
 
     <section id="como-funciona" class="section container">
@@ -243,57 +278,54 @@
             </select>
           </div>
           <div class="field"><label for="projectNotes">Observações</label><textarea id="projectNotes" rows="3" placeholder="Detalhes de medidas, divisões e acabamentos"></textarea></div>
-          <button type="submit" class="btn btn-accent btn-lg">Enviar projeto pelo WhatsApp</button>
-          <button type="button" class="btn btn-line" id="saveImageBtn">Exportar vista 360° interativa</button>
+          <button type="submit" class="btn btn-accent btn-lg btn-anim">Enviar projeto pelo WhatsApp</button>
+          <button type="button" class="btn btn-line btn-anim" id="saveImageBtn">Exportar vista 360° interativa</button>
           <p class="form-feedback" id="formFeedback" role="status"></p>
         </form>
       </div>
     </section>
   </main>
 
-  <a class="wa-fab" id="waFab" href="https://wa.me/5521982814880?text=Ol%C3%A1!%20Gostaria%20de%20or%C3%A7ar%20um%20projeto%20sob%20medida%20na%20ZacFurniture." target="_blank" rel="noopener" aria-label="Chamar no WhatsApp">WhatsApp</a>
+  <a class="wa-fab" id="waFab" href="https://wa.me/5521982814880?text=Ol%C3%A1!%20Gostaria%20de%20or%C3%A7ar%20um%20projeto%20sob%20medida%20na%20ZacFurniture." target="_blank" rel="noopener" aria-label="Chamar no WhatsApp">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.14 1.6 5.95L0 24l6.33-1.66a11.86 11.86 0 0 0 5.73 1.46h.01c6.55 0 11.9-5.34 11.9-11.9 0-3.18-1.24-6.17-3.45-8.42ZM12.07 21.8h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.76.99 1-3.66-.24-.38a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.13 1.03 7 2.9a9.83 9.83 0 0 1 2.9 7c0 5.46-4.44 9.89-9.89 9.89Zm5.43-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.07.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.08 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35Z"/></svg>
+    <span>WhatsApp</span>
+  </a>
 
   <footer class="foot">
     <div class="container foot-inner">
       <p class="foot-claim">Móveis que ficam, feitos sob medida.</p>
-      <a href="#contato" class="btn btn-dark btn-lg">Pedir orçamento</a>
+      <a href="#contato" class="btn btn-dark btn-lg btn-anim">Pedir orçamento</a>
     </div>
   </footer>
 
-  <script src="./data/shared.js?v=7"></script>
-  <script src="./data/furniture.js?v=7"></script>
-  <script src="./data/accessories.js?v=7"></script>
-  <script src="./data/catalog.js?v=7"></script>
-  <script src="./data/bom.js?v=7"></script>
-  <script src="./site-ui.js?v=7"></script>
-    <script type="module">
+  <script type="module">
     const mods = [
-      './data/shared.js?v=8',
-      './data/furniture.js?v=8',
-      './data/accessories.js?v=8',
-      './data/catalog.js?v=8',
-      './data/bom.js?v=8',
-      './site-ui.js?v=8',
-      './core/core-state.js?v=8',
-      './core/core-scene.js?v=8',
-      './core/core-materials.js?v=8',
-      './core/core-paint3d.js?v=8',
-      './core/core-registry.js?v=8',
-      './build/build-parser.js?v=8',
-      './build/build-cabinets.js?v=8',
-      './build/build-metalon.js?v=8',
-      './build/build-modular.js?v=8',
-      './build/build-custom.js?v=8',
-      './mode/mode-detail.js?v=8',
-      './mode/mode-painter.js?v=8',
-      './core/core-dust.js?v=8',
-      './app/app-engine.js?v=8',
-      './app/app-events.js?v=8',
-      './app/app-loop.js?v=8',
-      './mode/mode-hardware.js?v=8',
-      './app/app-bridge.js?v=8',
-      './app/app-share.js?v=8',
-      './app/app-catalogui.js?v=8'
+      './data/shared.js?v=9',
+      './data/furniture.js?v=9',
+      './data/accessories.js?v=9',
+      './data/catalog.js?v=9',
+      './data/bom.js?v=9',
+      './site-ui.js?v=9',
+      './core/core-state.js?v=9',
+      './core/core-scene.js?v=9',
+      './core/core-materials.js?v=9',
+      './core/core-paint3d.js?v=9',
+      './core/core-registry.js?v=9',
+      './build/build-parser.js?v=9',
+      './build/build-cabinets.js?v=9',
+      './build/build-metalon.js?v=9',
+      './build/build-modular.js?v=9',
+      './build/build-custom.js?v=9',
+      './mode/mode-detail.js?v=9',
+      './mode/mode-painter.js?v=9',
+      './core/core-dust.js?v=9',
+      './app/app-engine.js?v=9',
+      './app/app-events.js?v=9',
+      './app/app-loop.js?v=9',
+      './mode/mode-hardware.js?v=9',
+      './app/app-bridge.js?v=9',
+      './app/app-share.js?v=9',
+      './app/app-catalogui.js?v=9'
     ];
 
     (async () => {
@@ -306,6 +338,107 @@
           break;
         }
       }
+    })();
+  </script>
+
+  <script>
+    (() => {
+      let toastTimer = 0;
+
+      function focusStage3D(label = 'Móvel atualizado em 3D') {
+        const anchor = document.getElementById('stageAnchor') || document.getElementById('stageCard');
+        const stageCard = document.getElementById('stageCard');
+        const stageToast = document.getElementById('stageToast');
+        const topbar = document.getElementById('topbar');
+
+        if (anchor) {
+          const headerH = topbar ? topbar.getBoundingClientRect().height : 64;
+          const targetY = Math.max(0, window.scrollY + anchor.getBoundingClientRect().top - headerH - 12);
+          window.scrollTo({ top: targetY, behavior: 'smooth' });
+        }
+
+        if (stageCard) {
+          stageCard.classList.remove('is-updated');
+          void stageCard.offsetWidth;
+          stageCard.classList.add('is-updated');
+          setTimeout(() => stageCard.classList.remove('is-updated'), 1400);
+        }
+
+        if (stageToast) {
+          stageToast.textContent = label;
+          stageToast.classList.add('show');
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => stageToast.classList.remove('show'), 2400);
+        }
+      }
+
+      window.zfFocusStage3D = focusStage3D;
+
+      document.addEventListener('click', (e) => {
+        const genBtn = e.target.closest('#generateFurnitureBtn');
+        if (genBtn) {
+          setTimeout(() => focusStage3D('Novo móvel gerado em 3D'), 90);
+          return;
+        }
+
+        const surpriseBtn = e.target.closest('#surpriseFurnitureBtn');
+        if (surpriseBtn) {
+          setTimeout(() => focusStage3D('Sugestão do ateliê carregada'), 90);
+          return;
+        }
+
+        const ideaChip = e.target.closest('.idea-chip');
+        if (ideaChip) {
+          setTimeout(() => focusStage3D(`${ideaChip.textContent.trim()} em 3D`), 90);
+          return;
+        }
+
+        const workCard = e.target.closest('.work-card');
+        if (workCard) {
+          const title = workCard.querySelector('h3')?.textContent?.trim() || 'Modelo';
+          setTimeout(() => focusStage3D(`${title} carregado em 3D`), 90);
+          return;
+        }
+
+        const catCard = e.target.closest('#catalogGrid .cat-card, #catalogGrid button');
+        if (catCard) {
+          setTimeout(() => focusStage3D('Modelo do catálogo no palco 3D'), 100);
+        }
+
+        const rippleTarget = e.target.closest('.btn, .pill, .idea-chip, .cat-filter, .mode-tab, .step-chip');
+        if (rippleTarget && !rippleTarget.disabled) {
+          const rect = rippleTarget.getBoundingClientRect();
+          const size = Math.max(rect.width, rect.height) * 1.4;
+          const wave = document.createElement('span');
+          wave.className = 'btn-ripple';
+          wave.style.width = wave.style.height = `${size}px`;
+          wave.style.left = `${e.clientX - rect.left - size / 2}px`;
+          wave.style.top = `${e.clientY - rect.top - size / 2}px`;
+          rippleTarget.appendChild(wave);
+          wave.addEventListener('animationend', () => wave.remove(), { once: true });
+        }
+      });
+
+      const promptInput = document.getElementById('customPrompt');
+      if (promptInput) {
+        promptInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            document.getElementById('generateFurnitureBtn')?.click();
+          }
+        });
+      }
+
+      ['dimWidth', 'dimHeight', 'dimDepth'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            document.getElementById('generateFurnitureBtn')?.click();
+          }
+        });
+      });
     })();
   </script>
 </body>
