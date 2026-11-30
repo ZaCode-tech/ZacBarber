@@ -1,5 +1,12 @@
-// ZacFurniture — ponto de entrada. O código foi dividido em módulos (core/, build/, modes/, app/).
-// A ordem abaixo é a ordem de inicialização.
+// Dados e utilitários base (carregam antes do estado e do catálogo)
+import './shared.js';
+import './furniture.js';
+import './accessories.js';
+import './catalog.js';
+import './bom.js';
+import './site-ui.js';
+
+// Core, Builders, Modes e App
 import './core-state.js';
 import './core-scene.js';
 import './core-materials.js';
@@ -20,4 +27,3 @@ import './mode-hardware.js';
 import './app-bridge.js';
 import './app-share.js';
 import './app-catalogui.js';
-import './site-ui.js';
