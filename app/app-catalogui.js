@@ -1,5 +1,5 @@
-import { CATALOG, thumbSvg, specFromItem } from './catalog.js';
-import { S } from './core-state.js';
+import { CATALOG, thumbSvg, specFromItem } from '../data/catalog.js';
+import { S } from '../core/core-state.js';
 import { customPromptEl } from './app-events.js';
 import { buildFromSpec } from './app-engine.js';
 
