@@ -2,6 +2,7 @@ import './core/core-state.js';
 import './core/core-scene.js';
 import './core/core-materials.js';
 import './core/core-paint3d.js';
+import './ar-and-360.js';
 import './core/core-registry.js';
 import './build/build-parser.js';
 import './build/build-cabinets.js';
@@ -27,3 +28,4 @@ import './editor/ed-joints.js';
 import './editor/ed-physics.js';
 import './editor/ed-library.js';
 import './editor/ed-ui.js';
+
