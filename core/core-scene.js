@@ -2,8 +2,6 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-
-
 /* ==========================================================================
    2. CENA 3D, ILUMINAÇÃO DE ESTÚDIO E CONTROLES DE CÂMERA
    ========================================================================== */
@@ -11,9 +9,18 @@ const IS_MOBILE = matchMedia('(max-width: 820px)').matches || /Android|iPhone|iP
 export const container = document.getElementById('canvasContainer');
 export const scene = new THREE.Scene();
 
+function getStageDimensions() {
+  const rect = container ? container.getBoundingClientRect() : null;
+  const w = Math.max(Math.round((rect && rect.width) || (container && container.clientWidth) || 320), 1);
+  const h = Math.max(Math.round((rect && rect.height) || (container && container.clientHeight) || 360), 1);
+  return { w, h };
+}
+
+const initialDims = getStageDimensions();
+
 export const camera = new THREE.PerspectiveCamera(
   38,
-  Math.max(container.clientWidth, 1) / Math.max(container.clientHeight, 1),
+  initialDims.w / initialDims.h,
   0.1,
   50
 );
@@ -24,13 +31,38 @@ export const renderer = new THREE.WebGLRenderer({
   alpha: true,
   powerPreference: 'high-performance'
 });
-renderer.setSize(container.clientWidth, container.clientHeight);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, IS_MOBILE ? 1.5 : 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.15;
-container.appendChild(renderer.domElement);
+
+// Garante que nenhum redimensionamento externo estique o canvas para fora da caixa .stage-viewport
+const rawSetSize = renderer.setSize.bind(renderer);
+export function syncViewportSize() {
+  const { w, h } = getStageDimensions();
+  rawSetSize(w, h, false);
+  renderer.domElement.style.width = '100%';
+  renderer.domElement.style.height = '100%';
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+}
+
+renderer.setSize = (w, h, updateStyle) => {
+  if (document.body.classList.contains('ar-active')) {
+    rawSetSize(w, h, updateStyle);
+    return;
+  }
+  syncViewportSize();
+};
+
+syncViewportSize();
+if (container) {
+  container.appendChild(renderer.domElement);
+  new ResizeObserver(() => syncViewportSize()).observe(container);
+}
+window.addEventListener('resize', syncViewportSize, { passive: true });
+requestAnimationFrame(syncViewportSize);
 
 const pmremGenerator = new THREE.PMREMGenerator(renderer);
 const envRT = pmremGenerator.fromScene(new RoomEnvironment(), 0.04);
@@ -40,10 +72,10 @@ scene.environmentIntensity = 0.7;
 export const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
 controls.dampingFactor = 0.065;
-controls.minDistance = 1.2;
+controls.minDistance = 1.1;
 controls.maxDistance = 7.5;
 controls.maxPolarAngle = Math.PI * 0.49;
-controls.target.set(0, 0.55, 0);
+controls.target.set(0, 0.46, 0);
 
 const hemiLight = new THREE.HemisphereLight(0xfff5e8, 0x8a7560, 0.8);
 scene.add(hemiLight);
@@ -90,9 +122,6 @@ scene.add(plinth);
    ========================================================================== */
 export const furnitureRoot = new THREE.Group();
 scene.add(furnitureRoot);
-
-
-
 
 export const dimensionLinesGroup = new THREE.Group();
 scene.add(dimensionLinesGroup);
