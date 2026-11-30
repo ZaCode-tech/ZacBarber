@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { S } from './core-state.js';
-import { furnitureRoot } from './core-scene.js';
+import { S } from '../core/core-state.js';
+import { furnitureRoot } from '../core/core-scene.js';
 
 
 
