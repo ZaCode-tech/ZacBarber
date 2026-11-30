@@ -1,5 +1,5 @@
 // Biblioteca com TODAS as peças de TODOS os móveis (gerada das receitas dos 110 móveis) + lista de móveis prontos.
-import { FURN, makeFurniture } from './furniture.js';
+import { FURN, makeFurniture } from '../data/furniture.js';
 import { norm } from './ed-state.js';
 
 const baseName = (n) => n.replace(/\s*\(\d+ ripas\)/, '').replace(/\s+(Esquerda|Direita)\b/, '').replace(/(\s+\d+(\.\d+)?)+$/, '').replace(/\s+\(cópia\)$/, '').trim();
