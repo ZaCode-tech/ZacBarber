@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { boxGeo } from './shared.js';
+import { boxGeo } from '../data/shared.js';
 import { chromeMat } from './core-materials.js';
 import { scene } from './core-scene.js';
 
