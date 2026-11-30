@@ -1,30 +1,29 @@
-// Dados e utilitários base (carregam antes do estado e do catálogo)
-import './shared.js';
-import './furniture.js';
-import './accessories.js';
-import './catalog.js';
-import './bom.js';
+// Dados e UI base
+import './data/shared.js';
+import './data/furniture.js';
+import './data/accessories.js';
+import './data/catalog.js';
+import './data/bom.js';
 import './site-ui.js';
-import './ar-and-360.js';
 
 // Core, Builders, Modes e App
-import './core-state.js';
-import './core-scene.js';
-import './core-materials.js';
-import './core-paint3d.js';
-import './core-registry.js';
-import './build-parser.js';
-import './build-cabinets.js';
-import './build-metalon.js';
-import './build-modular.js';
-import './build-custom.js';
-import './mode-detail.js';
-import './mode-painter.js';
-import './core-dust.js';
-import './app-engine.js';
-import './app-events.js';
-import './app-loop.js';
-import './mode-hardware.js';
-import './app-bridge.js';
-import './app-share.js';
-import './app-catalogui.js';
+import './core/core-state.js';
+import './core/core-scene.js';
+import './core/core-materials.js';
+import './core/core-paint3d.js';
+import './core/core-registry.js';
+import './build/build-parser.js';
+import './build/build-cabinets.js';
+import './build/build-metalon.js';
+import './build/build-modular.js';
+import './build/build-custom.js';
+import './mode/mode-detail.js';
+import './mode/mode-painter.js';
+import './core/core-dust.js';
+import './app/app-engine.js';
+import './app/app-events.js';
+import './app/app-loop.js';
+import './mode/mode-hardware.js';
+import './app/app-bridge.js';
+import './app/app-share.js';
+import './app/app-catalogui.js';
