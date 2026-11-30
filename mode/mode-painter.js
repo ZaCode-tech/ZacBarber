@@ -1,8 +1,8 @@
-import { PAINT_BUCKETS, createWoodTexturesFromConfig } from './shared.js';
-import { S } from './core-state.js';
-import { bristleMat, spawnPaintSplash } from './core-paint3d.js';
-import { applyGrainRotation } from './core-materials.js';
-import { applyFinish } from './app-engine.js';
+import { PAINT_BUCKETS, createWoodTexturesFromConfig } from '../data/shared.js';
+import { S } from '../core/core-state.js';
+import { bristleMat, spawnPaintSplash } from '../core/core-paint3d.js';
+import { applyGrainRotation } from '../core/core-materials.js';
+import { applyFinish } from '../app/app-engine.js';
 
 
 
