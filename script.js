@@ -1,12 +1,3 @@
-// Dados e UI base
-import './data/shared.js';
-import './data/furniture.js';
-import './data/accessories.js';
-import './data/catalog.js';
-import './data/bom.js';
-import './site-ui.js';
-
-// Core, Builders, Modes e App
 import './core/core-state.js';
 import './core/core-scene.js';
 import './core/core-materials.js';
