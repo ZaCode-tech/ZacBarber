@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./editor.css?v=5" />
+  <link rel="stylesheet" href="./editor.css?v=6" />
   <script type="importmap">
   { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
   </script>
@@ -125,9 +125,14 @@
   </main>
 
   <noscript><p class="ed-error">O editor precisa de JavaScript.</p></noscript>
+  <script src="./data/shared.js?v=6"></script>
+  <script src="./data/furniture.js?v=6"></script>
+  <script src="./data/accessories.js?v=6"></script>
+  <script src="./data/catalog.js?v=6"></script>
+  <script src="./data/bom.js?v=6"></script>
   <script type="module">
-    import('./editor.js').catch((e) => {
-      document.getElementById('edStage').innerHTML = '<p class="ed-error">Não foi possível iniciar o editor: ' + e.message + '.<br>Envie para o mesmo diretório do site: editor.js, a pasta editor/ (com todos os .js), shared.js, furniture.js e accessories.js.</p>';
+    import('./editor.js?v=6').catch((e) => {
+      document.getElementById('edStage').innerHTML = '<p class="ed-error">Não foi possível iniciar o editor: ' + e.message + '.<br>Envie para o mesmo diretório do site: editor.js, a pasta editor/ (com todos os .js) e a pasta data/.</p>';
     });
   </script>
 </body>
