@@ -8,22 +8,20 @@ import { woodDust } from '../core/core-dust.js';
 import { updateDetailedCalloutsProjection } from '../mode/mode-detail.js';
 import { initPaintBucketsUI } from '../mode/mode-painter.js';
 
-
-
 /* ==========================================================================
    11. LOOP PRINCIPAL DE ANIMAÇÃO (60 FPS)
    ========================================================================== */
 export const clock = new THREE.Clock();
 
-
-
-new IntersectionObserver(([e]) => {
-  S.stageVisible = e.isIntersecting;
-  if ((S.stageVisible || S.isAROr360Active) && !S.rafId) {
-    clock.getDelta();
-    animate();
-  }
-}).observe(container);
+if (container) {
+  new IntersectionObserver(([e]) => {
+    S.stageVisible = e.isIntersecting;
+    if ((S.stageVisible || S.isAROr360Active) && !S.rafId) {
+      clock.getDelta();
+      animate();
+    }
+  }).observe(container);
+}
 
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && (S.stageVisible || S.isAROr360Active) && !S.rafId) {
@@ -95,22 +93,43 @@ export function animate() {
   if (!S.isAROr360Active) {
     woodDust.rotation.y = elapsed * 0.04;
     furnitureRoot.position.y = Math.sin(elapsed * 1.1) * 0.004;
+  } else {
+    furnitureRoot.position.y = 0;
+  }
 
-    controls.update();
-    renderer.render(scene, camera);
+  controls.update();
+  renderer.render(scene, camera);
+
+  if (!S.isAROr360Active) {
     updateDetailedCalloutsProjection();
   }
 }
 
 function resizeStage() {
   if (!container) return;
+  if (S.isAROr360Active || document.body.classList.contains('ar-active')) {
+    const w = Math.max(window.innerWidth, 1);
+    const h = Math.max(window.innerHeight, 1);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h, false);
+    renderer.render(scene, camera);
+    return;
+  }
   const width = Math.max(container.clientWidth, 1);
   const height = Math.max(container.clientHeight, 1);
   camera.aspect = width / height;
   camera.updateProjectionMatrix();
   renderer.setSize(width, height);
+  renderer.render(scene, camera);
 }
 
 window.addEventListener('resize', resizeStage);
 resizeStage();
 initPaintBucketsUI();
+
+S.stageVisible = true;
+if (!S.rafId) {
+  clock.getDelta();
+  animate();
+}
