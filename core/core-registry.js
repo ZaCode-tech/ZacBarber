@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 import { S } from './core-state.js';
 import { camera, controls, furnitureRoot } from './core-scene.js';
-import { clearHardwareMarks } from './mode-hardware.js';
+import { clearHardwareMarks } from '../mode/mode-hardware.js';
 import { ledStripMat, partMaterials } from './core-materials.js';
-import { clearDimensionLines3D } from './mode-detail.js';
+import { clearDimensionLines3D } from '../mode/mode-detail.js';
 
 
 
