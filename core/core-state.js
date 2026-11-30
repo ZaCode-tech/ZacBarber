@@ -1,5 +1,5 @@
 // Estado global mutável do site (antes eram variáveis soltas no script.js). Importe { S } e use S.nome.
-import { PAINT_BUCKETS } from './shared.js';
+import { PAINT_BUCKETS } from '../data/shared.js';
 export const S = {
   currentFinish: 'espresso',
   brushSweepTimer: 0,
