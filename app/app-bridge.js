@@ -1,9 +1,9 @@
 import * as THREE from 'three';
-import { FINISHES, PAINT_BUCKETS } from './shared.js';
-import { S } from './core-state.js';
-import { furnitureRoot } from './core-scene.js';
+import { FINISHES, PAINT_BUCKETS } from '../data/shared.js';
+import { S } from '../core/core-state.js';
+import { furnitureRoot } from '../core/core-scene.js';
 import { applyFinish, buildFromSpec, runCreator } from './app-engine.js';
-import { applyPaintToPart } from './mode-painter.js';
+import { applyPaintToPart } from '../mode/mode-painter.js';
 import { detailModeBtn } from './app-events.js';
 import { animate } from './app-loop.js';
 
