@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import { boxGeo } from './shared.js';
-import { clearFurniture, registerOpenable, registerPart } from './core-registry.js';
-import { chromeMat, createPartWoodMaterial, metalMat } from './core-materials.js';
+import { boxGeo } from '../data/shared.js';
+import { clearFurniture, registerOpenable, registerPart } from '../core/core-registry.js';
+import { chromeMat, createPartWoodMaterial, metalMat } from '../core/core-materials.js';
 
 
 
