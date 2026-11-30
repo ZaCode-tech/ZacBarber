@@ -1,16 +1,16 @@
-import { FINISHES, createWoodTexturesFromConfig } from './shared.js';
+import { FINISHES, createWoodTexturesFromConfig } from '../data/shared.js';
 import * as THREE from 'three';
-import { S } from './core-state.js';
-import { buildProceduralBookshelf, buildProceduralCabinet, buildProceduralKitchen, buildProceduralSinkCabinet, buildProceduralSlatted, buildProceduralWardrobe } from './build-cabinets.js';
-import { buildChest, buildMetalon } from './build-metalon.js';
-import { buildModular } from './build-modular.js';
-import { buildCustom } from './build-custom.js';
-import { setupDetailedBlueprint } from './mode-detail.js';
-import { addHardware } from './mode-hardware.js';
-import { formatCmAndM, frameCameraToModel } from './core-registry.js';
-import { updatePaintedSummary } from './mode-painter.js';
-import { parseFurnitureRequest } from './build-parser.js';
-import { applyGrainRotation, partMaterials } from './core-materials.js';
+import { S } from '../core/core-state.js';
+import { buildProceduralBookshelf, buildProceduralCabinet, buildProceduralKitchen, buildProceduralSinkCabinet, buildProceduralSlatted, buildProceduralWardrobe } from '../build/build-cabinets.js';
+import { buildChest, buildMetalon } from '../build/build-metalon.js';
+import { buildModular } from '../build/build-modular.js';
+import { buildCustom } from '../build/build-custom.js';
+import { setupDetailedBlueprint } from '../mode/mode-detail.js';
+import { addHardware } from '../mode/mode-hardware.js';
+import { formatCmAndM, frameCameraToModel } from '../core/core-registry.js';
+import { updatePaintedSummary } from '../mode/mode-painter.js';
+import { parseFurnitureRequest } from '../build/build-parser.js';
+import { applyGrainRotation, partMaterials } from '../core/core-materials.js';
 
 
 
