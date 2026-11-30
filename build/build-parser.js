@@ -1,5 +1,5 @@
-import { matchFurniture, makeFurniture } from './furniture.js';
-import { detectCustom } from './catalog.js';
+import { matchFurniture, makeFurniture } from '../data/furniture.js';
+import { detectCustom } from '../data/catalog.js';
 import * as THREE from 'three';
 
 
