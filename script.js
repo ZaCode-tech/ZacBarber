@@ -5,6 +5,7 @@ import './accessories.js';
 import './catalog.js';
 import './bom.js';
 import './site-ui.js';
+import './ar-and-360.js';
 
 // Core, Builders, Modes e App
 import './core-state.js';
