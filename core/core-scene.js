@@ -37,7 +37,6 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.15;
 
-// Garante que nenhum redimensionamento externo estique o canvas para fora da caixa .stage-viewport
 const rawSetSize = renderer.setSize.bind(renderer);
 export function syncViewportSize() {
   const { w, h } = getStageDimensions();
@@ -58,6 +57,7 @@ renderer.setSize = (w, h, updateStyle) => {
 
 syncViewportSize();
 if (container) {
+  container.querySelectorAll('canvas').forEach((el) => el.remove());
   container.appendChild(renderer.domElement);
   new ResizeObserver(() => syncViewportSize()).observe(container);
 }
