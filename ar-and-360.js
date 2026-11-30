@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-// AR simples (câmera traseira) e exportação 360° interativa do móvel.
+// AR com câmera traseira principal 1x e exportação 360° interativa do móvel.
 export function initARAnd360(ctx = {}) {
   const resolve = (v) => (typeof v === 'function' ? v() : v);
   const getScene = () => resolve(ctx && ctx.scene);
@@ -19,9 +19,10 @@ export function initARAnd360(ctx = {}) {
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-|-$/g, '');
 
-  function frameFurnitureInView(camera, controls, furnitureRoot) {
+  function frameFurnitureInAR(camera, controls, furnitureRoot) {
     if (!camera || !furnitureRoot) return;
     furnitureRoot.visible = true;
+    furnitureRoot.position.set(0, 0, 0);
     furnitureRoot.updateMatrixWorld(true);
 
     const box = new THREE.Box3().setFromObject(furnitureRoot);
@@ -29,22 +30,104 @@ export function initARAnd360(ctx = {}) {
 
     const center = box.getCenter(new THREE.Vector3());
     const size = box.getSize(new THREE.Vector3());
-    const maxDim = Math.max(size.x, size.y, size.z, 0.8);
+    const maxDim = Math.max(size.x, size.y, size.z, 0.85);
     const fov = THREE.MathUtils.degToRad(camera.fov || 38);
-    const dist = (maxDim / (2 * Math.tan(fov / 2))) * 1.65;
+    const dist = (maxDim / (2 * Math.tan(fov / 2))) * 1.95;
 
-    if (controls && controls.target) {
-      controls.target.copy(center);
-      camera.position.set(
-        center.x + dist * 0.55,
-        center.y + size.y * 0.28,
-        center.z + dist * 0.95
-      );
+    if (controls) {
+      controls.minDistance = 0.45;
+      controls.maxDistance = 14;
+      controls.maxPolarAngle = Math.PI * 0.85;
+      if (controls.target) controls.target.copy(center);
+    }
+
+    camera.position.set(
+      center.x + dist * 0.48,
+      center.y + size.y * 0.22,
+      center.z + dist * 0.98
+    );
+
+    if (controls && typeof controls.update === 'function') {
       controls.update();
     } else {
-      camera.position.set(center.x + dist * 0.55, center.y + size.y * 0.28, center.z + dist * 0.95);
       camera.lookAt(center);
     }
+  }
+
+  // Seleciona a câmera traseira principal (1x) e evita a lente ultrawide (0.5x)
+  async function getRearCameraStream(preferUltraWide = false) {
+    let initialStream = await navigator.mediaDevices.getUserMedia({
+      video: {
+        facingMode: { ideal: 'environment' },
+        width: { ideal: 1280 },
+        height: { ideal: 720 }
+      },
+      audio: false
+    });
+
+    if (!navigator.mediaDevices.enumerateDevices) {
+      return { stream: initialStream, backCameras: [], activeDeviceId: '' };
+    }
+
+    const devices = await navigator.mediaDevices.enumerateDevices();
+    const videoInputs = devices.filter((d) => d.kind === 'videoinput');
+
+    const backCameras = videoInputs.filter((d) => {
+      const lbl = (d.label || '').toLowerCase();
+      if (!lbl) return true;
+      const isFront = /front|frontal|selfie|user|facing front/.test(lbl);
+      return !isFront;
+    });
+
+    if (backCameras.length <= 1) {
+      const track = initialStream.getVideoTracks()[0];
+      const settings = track && track.getSettings ? track.getSettings() : {};
+      return {
+        stream: initialStream,
+        backCameras,
+        activeDeviceId: settings.deviceId || (backCameras[0] && backCameras[0].deviceId) || ''
+      };
+    }
+
+    const isUltraLabel = (lbl) => /ultra|0\.5|0,5|wide-angle|macro|depth|tof|camera2\s*[234]/.test(lbl);
+    const isMain1xLabel = (lbl) => /camera2\s*0|main|principal|standard|1x/.test(lbl);
+
+    const main1xCam =
+      backCameras.find((d) => isMain1xLabel((d.label || '').toLowerCase()) && !isUltraLabel((d.label || '').toLowerCase())) ||
+      backCameras.find((d) => !isUltraLabel((d.label || '').toLowerCase())) ||
+      backCameras[0];
+
+    const ultraCam =
+      backCameras.find((d) => isUltraLabel((d.label || '').toLowerCase())) ||
+      backCameras[backCameras.length - 1];
+
+    const chosenCam = preferUltraWide ? ultraCam : main1xCam;
+    const currentTrack = initialStream.getVideoTracks()[0];
+    const currentId = currentTrack && currentTrack.getSettings ? currentTrack.getSettings().deviceId : '';
+
+    if (chosenCam && chosenCam.deviceId && chosenCam.deviceId !== currentId) {
+      initialStream.getTracks().forEach((t) => t.stop());
+      try {
+        initialStream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            deviceId: { exact: chosenCam.deviceId },
+            width: { ideal: 1280 },
+            height: { ideal: 720 }
+          },
+          audio: false
+        });
+      } catch (_) {
+        initialStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' } },
+          audio: false
+        });
+      }
+    }
+
+    const finalTrack = initialStream.getVideoTracks()[0];
+    const finalId = (finalTrack && finalTrack.getSettings && finalTrack.getSettings().deviceId) || chosenCam.deviceId || '';
+
+    return { stream: initialStream, backCameras, activeDeviceId: finalId };
   }
 
   // ---------- 360°: gira o móvel, tira 36 fotos e baixa uma página interativa ----------
@@ -109,7 +192,7 @@ v.addEventListener('pointerup',()=>{x=null});<\/script></body></html>`;
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   }
 
-  // ---------- AR simples: câmera traseira ao fundo e o móvel 3D realista por cima ----------
+  // ---------- AR simples: câmera traseira 1x ao fundo e o móvel 3D por cima ----------
   async function openARMode() {
     const scene = getScene();
     const camera = getCamera();
@@ -119,7 +202,7 @@ v.addEventListener('pointerup',()=>{x=null});<\/script></body></html>`;
     const plinth = getPlinth();
 
     if (!scene || !camera || !renderer || !renderer.domElement) {
-      console.warn('[ZacFurniture] Renderizador 3D indisponível para o modo AR.');
+      alert('O palco 3D ainda está carregando. Tente novamente em instantes.');
       return;
     }
 
@@ -136,25 +219,43 @@ v.addEventListener('pointerup',()=>{x=null});<\/script></body></html>`;
 
     if (stage.dataset.arOpen === '1') return;
 
-    // Garante que existe um móvel 3D construído antes de abrir a câmera
+    // Garante que existe um móvel 3D montado na cena antes de abrir a câmera
     if (furnitureRoot && furnitureRoot.children.length === 0) {
-      document.getElementById('generateFurnitureBtn')?.click();
+      try {
+        const engine = await import('./app/app-engine.js');
+        if (engine && typeof engine.runCreator === 'function') {
+          engine.runCreator();
+        }
+      } catch (_) {
+        document.getElementById('generateFurnitureBtn')?.click();
+      }
     }
 
-    let stream;
+    let usingUltra = false;
+    let camResult;
     try {
-      stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: { ideal: 'environment' } },
-        audio: false
-      });
+      camResult = await getRearCameraStream(false);
     } catch (e) {
       alert('Não foi possível abrir a câmera. Permita o acesso à câmera nas configurações do navegador.');
       return;
     }
 
+    let stream = camResult.stream;
+    const hasMultipleBackCams = camResult.backCameras.length > 1;
+
     stage.dataset.arOpen = '1';
     document.body.classList.add('ar-active');
     if (ctx && typeof ctx.onBeforeCapture === 'function') ctx.onBeforeCapture();
+
+    // Move temporariamente o palco para o body para evitar qualquer overflow:hidden dos cards
+    const originalParent = stage.parentElement;
+    const originalNextSibling = stage.nextSibling;
+    const placeholder = document.createElement('div');
+    placeholder.style.height = `${stage.offsetHeight || 360}px`;
+    if (originalParent) {
+      originalParent.insertBefore(placeholder, stage);
+      document.body.appendChild(stage);
+    }
 
     const prevStageStyle = stage.getAttribute('style') || '';
     const prevHolderStyle = holder.getAttribute('style') || '';
@@ -162,8 +263,10 @@ v.addEventListener('pointerup',()=>{x=null});<\/script></body></html>`;
     const prevSceneBg = scene.background;
     const prevCamPos = camera.position.clone();
     const prevTarget = controls && controls.target ? controls.target.clone() : null;
+    const prevMinDist = controls ? controls.minDistance : 1.1;
+    const prevMaxDist = controls ? controls.maxDistance : 7.5;
+    const prevMaxPolar = controls ? controls.maxPolarAngle : Math.PI * 0.49;
 
-    // Fundo 100% transparente no Three.js para revelar a câmera atrás do móvel 3D
     scene.background = null;
     renderer.setClearColor(0x000000, 0);
 
@@ -171,29 +274,34 @@ v.addEventListener('pointerup',()=>{x=null});<\/script></body></html>`;
       position: 'fixed',
       inset: '0',
       width: '100vw',
-      height: '100vh',
-      zIndex: '9999',
+      height: '100dvh',
+      zIndex: '99999',
       borderRadius: '0',
-      background: '#000'
+      background: '#000',
+      overflow: 'hidden'
     });
 
-    // Mantém o canvas 3D acima do vídeo da câmera
+    // Força camada GPU acima do vídeo nativo do Android
     Object.assign(holder.style, {
       position: 'absolute',
       inset: '0',
       width: '100%',
       height: '100%',
-      zIndex: '3',
+      zIndex: '5',
       pointerEvents: 'auto',
-      touchAction: 'none'
+      touchAction: 'none',
+      transform: 'translate3d(0,0,0)',
+      willChange: 'transform'
     });
 
     Object.assign(renderer.domElement.style, {
-      position: 'relative',
-      zIndex: '3',
+      position: 'absolute',
+      inset: '0',
+      zIndex: '5',
       width: '100%',
       height: '100%',
-      background: 'transparent'
+      background: 'transparent',
+      transform: 'translate3d(0,0,0)'
     });
 
     const video = document.createElement('video');
@@ -203,6 +311,8 @@ v.addEventListener('pointerup',()=>{x=null});<\/script></body></html>`;
       playsInline: true,
       muted: true
     });
+    video.setAttribute('playsinline', '');
+    video.setAttribute('autoplay', '');
     Object.assign(video.style, {
       position: 'absolute',
       inset: '0',
@@ -212,43 +322,84 @@ v.addEventListener('pointerup',()=>{x=null});<\/script></body></html>`;
       zIndex: '1',
       pointerEvents: 'none'
     });
+    video.play().catch(() => {});
 
     const stageHint = stage.querySelector('.stage-hint');
     const prevHintDisplay = stageHint ? stageHint.style.display : '';
     if (stageHint) stageHint.style.display = 'none';
+
+    const arTopBtn = stage.querySelector('#arCameraBtn');
+    const prevArBtnDisplay = arTopBtn ? arTopBtn.style.display : '';
+    if (arTopBtn) arTopBtn.style.display = 'none';
 
     const arBar = document.createElement('div');
     Object.assign(arBar.style, {
       position: 'absolute',
       left: '14px',
       right: '14px',
-      bottom: '18px',
-      zIndex: '10',
+      bottom: '20px',
+      zIndex: '20',
       display: 'flex',
+      flexWrap: 'wrap',
       alignItems: 'center',
       justifyContent: 'space-between',
-      gap: '10px',
+      gap: '8px',
       pointerEvents: 'none'
     });
 
     const tip = document.createElement('span');
-    tip.textContent = 'Arraste para girar · Pinça para ajustar tamanho';
+    tip.textContent = '1 dedo gira · 2 dedos ajustam tamanho';
     Object.assign(tip.style, {
       padding: '8px 12px',
       borderRadius: '999px',
-      background: 'rgba(14, 14, 13, 0.78)',
-      border: '1px solid rgba(255, 255, 255, 0.14)',
+      background: 'rgba(14, 14, 13, 0.82)',
+      border: '1px solid rgba(255, 255, 255, 0.16)',
       color: '#f3eee5',
       font: '500 12px system-ui',
       backdropFilter: 'blur(8px)'
     });
 
+    const btnGroup = document.createElement('div');
+    Object.assign(btnGroup.style, {
+      display: 'flex',
+      alignItems: 'center',
+      gap: '8px',
+      pointerEvents: 'auto',
+      marginLeft: 'auto'
+    });
+
+    if (hasMultipleBackCams) {
+      const lensBtn = document.createElement('button');
+      lensBtn.type = 'button';
+      lensBtn.textContent = 'Lente: 1x';
+      Object.assign(lensBtn.style, {
+        padding: '10px 14px',
+        border: '1px solid rgba(255, 255, 255, 0.22)',
+        borderRadius: '999px',
+        background: 'rgba(23, 23, 22, 0.88)',
+        color: '#f3eee5',
+        font: '600 13px system-ui',
+        cursor: 'pointer',
+        backdropFilter: 'blur(8px)'
+      });
+      lensBtn.addEventListener('click', async () => {
+        usingUltra = !usingUltra;
+        lensBtn.textContent = usingUltra ? 'Lente: 0.5x' : 'Lente: 1x';
+        try {
+          const next = await getRearCameraStream(usingUltra);
+          stream.getTracks().forEach((t) => t.stop());
+          stream = next.stream;
+          video.srcObject = stream;
+          video.play().catch(() => {});
+        } catch (_) {}
+      });
+      btnGroup.appendChild(lensBtn);
+    }
+
     const close = document.createElement('button');
     close.type = 'button';
     close.textContent = 'Sair do AR';
     Object.assign(close.style, {
-      pointerEvents: 'auto',
-      flexShrink: '0',
       padding: '10px 18px',
       border: '0',
       borderRadius: '999px',
@@ -259,8 +410,9 @@ v.addEventListener('pointerup',()=>{x=null});<\/script></body></html>`;
       boxShadow: '0 8px 20px rgba(0,0,0,0.45)'
     });
 
+    btnGroup.appendChild(close);
     arBar.appendChild(tip);
-    arBar.appendChild(close);
+    arBar.appendChild(btnGroup);
     stage.insertBefore(video, stage.firstChild);
     stage.appendChild(arBar);
 
@@ -277,11 +429,22 @@ v.addEventListener('pointerup',()=>{x=null});<\/script></body></html>`;
     };
 
     resizeAR();
-    frameFurnitureInView(camera, controls, furnitureRoot);
+    frameFurnitureInAR(camera, controls, furnitureRoot);
     renderer.render(scene, camera);
     window.addEventListener('resize', resizeAR);
 
+    // Loop dedicado durante o AR para garantir 60fps mesmo se o observer pausar
+    let arRaf = 0;
+    const renderARLoop = () => {
+      if (stage.dataset.arOpen !== '1') return;
+      arRaf = requestAnimationFrame(renderARLoop);
+      if (controls && typeof controls.update === 'function') controls.update();
+      renderer.render(scene, camera);
+    };
+    renderARLoop();
+
     const end = () => {
+      cancelAnimationFrame(arRaf);
       window.removeEventListener('resize', resizeAR);
       delete stage.dataset.arOpen;
       document.body.classList.remove('ar-active');
@@ -290,6 +453,7 @@ v.addEventListener('pointerup',()=>{x=null});<\/script></body></html>`;
       arBar.remove();
 
       if (stageHint) stageHint.style.display = prevHintDisplay;
+      if (arTopBtn) arTopBtn.style.display = prevArBtnDisplay;
 
       if (prevStageStyle) stage.setAttribute('style', prevStageStyle);
       else stage.removeAttribute('style');
@@ -300,11 +464,20 @@ v.addEventListener('pointerup',()=>{x=null});<\/script></body></html>`;
       if (prevCanvasStyle) renderer.domElement.setAttribute('style', prevCanvasStyle);
       else renderer.domElement.removeAttribute('style');
 
+      if (originalParent) {
+        if (originalNextSibling) originalParent.insertBefore(stage, originalNextSibling);
+        else originalParent.appendChild(stage);
+        placeholder.remove();
+      }
+
       scene.background = prevSceneBg;
       camera.position.copy(prevCamPos);
-      if (controls && controls.target && prevTarget) {
-        controls.target.copy(prevTarget);
-        controls.update();
+      if (controls) {
+        controls.minDistance = prevMinDist;
+        controls.maxDistance = prevMaxDist;
+        controls.maxPolarAngle = prevMaxPolar;
+        if (controls.target && prevTarget) controls.target.copy(prevTarget);
+        if (typeof controls.update === 'function') controls.update();
       }
 
       if (plinth) plinth.visible = plinthWas;
