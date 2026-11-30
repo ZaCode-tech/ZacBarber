@@ -1,12 +1,12 @@
 import * as THREE from 'three';
-import { S } from './core-state.js';
-import { camera, container, controls, furnitureRoot, renderer, scene } from './core-scene.js';
+import { S } from '../core/core-state.js';
+import { camera, container, controls, furnitureRoot, renderer, scene } from '../core/core-scene.js';
 import { assemblyStatus, doorsBtnText, explodeRange, syncPartsTransformsImmediate } from './app-engine.js';
-import { brush3D, paintSplashes } from './core-paint3d.js';
-import { ledStripMat } from './core-materials.js';
-import { woodDust } from './core-dust.js';
-import { updateDetailedCalloutsProjection } from './mode-detail.js';
-import { initPaintBucketsUI } from './mode-painter.js';
+import { brush3D, paintSplashes } from '../core/core-paint3d.js';
+import { ledStripMat } from '../core/core-materials.js';
+import { woodDust } from '../core/core-dust.js';
+import { updateDetailedCalloutsProjection } from '../mode/mode-detail.js';
+import { initPaintBucketsUI } from '../mode/mode-painter.js';
 
 
 
