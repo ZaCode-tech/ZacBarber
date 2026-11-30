@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=5" />
+  <link rel="stylesheet" href="./style.css?v=6" />
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" />
   <script type="importmap">
   { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
@@ -260,6 +260,17 @@
     </div>
   </footer>
 
-  <script type="module" src="./script.js?v=5"></script>
+  <script src="./data/shared.js?v=6"></script>
+  <script src="./data/furniture.js?v=6"></script>
+  <script src="./data/accessories.js?v=6"></script>
+  <script src="./data/catalog.js?v=6"></script>
+  <script src="./data/bom.js?v=6"></script>
+  <script src="./site-ui.js?v=6"></script>
+  <script type="module">
+    import('./script.js?v=6').catch((e) => {
+      const hint = document.getElementById('stageHint');
+      if (hint) hint.textContent = 'Erro ao iniciar 3D: ' + e.message;
+    });
+  </script>
 </body>
 </html>
