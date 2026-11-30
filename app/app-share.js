@@ -12,8 +12,6 @@ import { assemblyStatus, explodeRange, syncPartsTransformsImmediate } from './ap
 import { setHardwareVisible } from '../mode/mode-hardware.js';
 import { animate, clock } from './app-loop.js';
 
-
-
 /* ==========================================================================
    12. CÂMERA EM TAMANHO REAL (AR), IMAGEM 360° INTERATIVA & FORMULÁRIO
    ========================================================================== */
@@ -35,6 +33,7 @@ const arAnd360 = initARAnd360({
   onBeforeCapture: () => {
     S.isAROr360Active = true;
     brush3D.visible = false;
+    woodDust.visible = false;
     if (painterTooltip) painterTooltip.classList.add('hidden');
     setHoveredPaintPart(null);
 
@@ -49,7 +48,10 @@ const arAnd360 = initARAnd360({
 
     const dimOverlay = document.getElementById('dimensionOverlay');
     if (dimOverlay) dimOverlay.classList.add('hidden');
+    dimensionLinesGroup.visible = false;
     setHardwareVisible(false);
+
+    renderer.render(scene, camera);
 
     if (!S.rafId) {
       clock.getDelta();
@@ -58,10 +60,18 @@ const arAnd360 = initARAnd360({
   },
   onAfterCapture: () => {
     S.isAROr360Active = false;
+    woodDust.visible = true;
     const dimOverlay = document.getElementById('dimensionOverlay');
     if (dimOverlay) dimOverlay.classList.toggle('hidden', !S.detailModeActive);
     dimensionLinesGroup.visible = S.detailModeActive;
     setHardwareVisible(S.detailModeActive);
+
+    renderer.render(scene, camera);
+
+    if (!S.rafId) {
+      clock.getDelta();
+      animate();
+    }
   }
 });
 
