@@ -3,443 +3,333 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ZacFurniture — Móveis sob medida vistos em 3D antes de existir</title>
-  <meta name="description" content="Monte seu móvel em 3D, veja parafusos e dobradiças no projeto e peça pelo WhatsApp. Marcenaria e serralheria sob medida." />
-  <meta name="theme-color" content="#0e0e0d" />
+  <title>VÉRTICE — Alta Marcenaria &amp; Engenharia Moveleira</title>
+  <meta name="description" content="Da tora maciça ao mobiliário arquitetônico sob medida. Engenharia milimétrica, madeiras nobres certificadas e acabamento artesanal." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=11" />
-  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" />
-  <script type="importmap">
-  { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
-  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
-  <a class="skip" href="#planejador">Ir para o configurador</a>
+  <!-- Navegação Minimalista -->
+  <header class="site-header" id="siteHeader">
+    <div class="container header-inner">
+      <a href="#topo" class="brand" aria-label="Vértice Alta Marcenaria">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-text">VÉRTICE</span>
+      </a>
 
-  <header class="topbar" id="topbar">
-    <a href="#inicio" class="brand" aria-label="ZacFurniture, início">
-      <svg class="brand-mark" width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true">
-        <rect x="2" y="2" width="24" height="24" rx="6" stroke="currentColor" stroke-width="2"/>
-        <path d="M9 2V14H2M19 26V14H26" stroke="currentColor" stroke-width="2"/>
-        <rect x="11" y="11" width="6" height="6" rx="1.5" fill="currentColor"/>
-      </svg>
-      <span class="brand-name">Zac<b>Furniture</b></span>
-    </a>
-
-    <nav class="nav" aria-label="Navegação principal">
-      <a href="#planejador">Configurador</a>
-      <a href="#catalogo">Catálogo</a>
-      <a href="#como-funciona">Como funciona</a>
-      <a href="editor.html">Modo Editor</a>
-    </nav>
-
-    <div class="topbar-actions">
-      <a href="#contato" class="btn btn-accent btn-anim">Pedir orçamento</a>
-      <button class="menu-toggle" id="menuToggle" aria-label="Abrir menu" aria-expanded="false" aria-controls="mobileDrawer">
-        <span></span><span></span><span></span>
-      </button>
+      <nav class="main-nav" aria-label="Navegação principal">
+        <a href="#processo">Engenharia</a>
+        <a href="#colecao">Coleção</a>
+        <a href="#acabamentos">Madeiras &amp; Metais</a>
+        <a href="#orcamento" class="nav-cta">Solicitar Projeto</a>
+      </nav>
     </div>
   </header>
 
-  <div class="drawer-backdrop" id="drawerBackdrop"></div>
-  <aside class="side-drawer" id="mobileDrawer" aria-label="Menu">
-    <div class="drawer-top">
-      <span class="brand-name">Zac<b>Furniture</b></span>
-      <button type="button" class="drawer-close" id="drawerClose" aria-label="Fechar menu">Fechar</button>
-    </div>
-    <nav class="drawer-links">
-      <a href="#planejador" class="mobile-link">Configurador</a>
-      <a href="#catalogo" class="mobile-link">Catálogo</a>
-      <a href="#como-funciona" class="mobile-link">Como funciona</a>
-      <a href="editor.html" class="mobile-link">Modo Editor</a>
-      <a href="#projetos" class="mobile-link">Modelos para começar</a>
-      <a href="#contato" class="mobile-link">Pedir orçamento</a>
-    </nav>
-  </aside>
+  <main id="topo">
+    <!-- HERO SCROLLYTELLING (450vh de curso com palco fixo 100vh) -->
+    <section class="scrolly-section" id="processo" aria-label="Processo de criação em 3D">
+      <div class="scrolly-sticky">
+        <!-- Palco WebGL Three.js -->
+        <div id="webglStage" class="webgl-stage" aria-hidden="true"></div>
+        <div class="stage-vignette" aria-hidden="true"></div>
 
-  <main>
-    <!-- HERO: apresentação à esquerda, palco 3D interativo à direita -->
-    <section id="inicio" class="hero container">
-      <div class="hero-copy card">
-        <span class="eyebrow-pill"><i aria-hidden="true"></i>Marcenaria e serralheria sob medida</span>
-        <h1 id="heroTitle">Móveis sob medida, vistos antes de existir.</h1>
-        <p class="lead">Monte em 3D, confira medidas e ferragens na hora e envie direto para o marceneiro.</p>
-        <div class="actions hero-actions">
-          <a href="#planejador" class="btn btn-accent btn-lg btn-anim">Montar meu móvel</a>
-          <a href="#catalogo" class="btn btn-line btn-lg btn-anim">Ver catálogo</a>
+        <!-- Indicador Lateral de Progresso -->
+        <aside class="progress-rail" aria-label="Etapas da fabricação">
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+          <ol class="progress-steps">
+            <li class="active" data-step="0">01</li>
+            <li data-step="1">02</li>
+            <li data-step="2">03</li>
+            <li data-step="3">04</li>
+          </ol>
+        </aside>
+
+        <!-- Textos Sincronizados com o Scroll -->
+        <div class="container story-layer">
+          <!-- Etapa 1: 0% -->
+          <article class="story-card story-left is-active" data-stage="0">
+            <span class="eyebrow">01 · A Matéria Bruta</span>
+            <h1>Toda obra-prima tem uma origem.</h1>
+            <p>Selecionamos toras maciças de manejo sustentável com veios contínuos e secagem controlada em estufa para estabilidade estrutural absoluta.</p>
+          </article>
+
+          <!-- Etapa 2: 30% -->
+          <article class="story-card story-right" data-stage="1">
+            <span class="eyebrow">02 · Usinagem CNC &amp; Lâminas</span>
+            <h2>Corte milimétrico. Engenharia em cada fibra.</h2>
+            <p>Cada bloco é desdobrado em lâminas e painéis calibrados com tolerância de 0,05 mm, preservando o desenho natural da madeira de ponta a ponta.</p>
+          </article>
+
+          <!-- Etapa 3: 65% -->
+          <article class="story-card story-left" data-stage="2">
+            <span class="eyebrow">03 · Conformação &amp; Encaixes</span>
+            <h2>Da matéria-prima ao design funcional.</h2>
+            <p>Superfícies são curvadas a vapor, usinadas com espigas ocultas e preparadas para receber ferragens em latão escovado e iluminação integrada.</p>
+          </article>
+
+          <!-- Etapa 4: 100% -->
+          <article class="story-card story-right" data-stage="3">
+            <span class="eyebrow">04 · Peça Finalizada</span>
+            <h2>Sua necessidade. Nossa precisão.</h2>
+            <p>Um mobiliário atemporal montado à mão, pronto para atravessar gerações no seu espaço arquitetônico.</p>
+            <div class="story-actions">
+              <a href="#colecao" class="btn btn-gold">Explorar Coleção</a>
+              <a href="#orcamento" class="btn btn-outline-light">Iniciar Projeto</a>
+            </div>
+          </article>
         </div>
-        <div class="hero-metrics">
-          <div><strong>360°</strong><span>Visualização livre</span></div>
-          <div><strong>22 mm</strong><span>Plano de corte</span></div>
-          <div><strong>100%</strong><span>Sob medida</span></div>
+
+        <!-- Dica discreta de rolagem no topo -->
+        <div class="scroll-cue" id="scrollCue">
+          <span>Role para esculpir</span>
+          <i aria-hidden="true"></i>
         </div>
       </div>
+    </section>
 
-      <div class="stage-wrapper" id="stageAnchor">
-        <div class="mode-tabs" id="modeTabsBar" role="toolbar" aria-label="Modos de visualização">
-          <button type="button" class="mode-tab active" id="quickViewModeBtn" aria-pressed="true">Vista estúdio</button>
-          <button type="button" class="mode-tab" id="detailModeBtn" aria-pressed="false">Modo detalhado</button>
-          <button type="button" class="mode-tab" id="painterModeBtn" aria-pressed="false">Pintura por peça</button>
+    <!-- SEÇÃO CLARA: MANIFESTO + COLEÇÃO & ACABAMENTOS -->
+    <section class="light-section" id="colecao">
+      <div class="container">
+        <!-- Cabeçalho Editorial -->
+        <header class="section-header reveal">
+          <div>
+            <span class="eyebrow dark">Arquitetura &amp; Mobiliário</span>
+            <h2>Coleção Assinada &amp; Sob Medida</h2>
+          </div>
+          <p class="section-lead">
+            Cada peça nasce de um estudo geométrico exclusivo. Selecione um modelo como ponto de partida ou envie o projeto do seu arquiteto.
+          </p>
+        </header>
+
+        <!-- Métricas de Precisão -->
+        <div class="pillars-grid reveal">
+          <div class="pillar-item">
+            <span class="pillar-num">0,05 mm</span>
+            <h3>Tolerância de Corte</h3>
+            <p>Centros de usinagem de 5 eixos aliados ao ajuste fino de mestres marceneiros.</p>
+          </div>
+          <div class="pillar-item">
+            <span class="pillar-num">100% FSC</span>
+            <h3>Madeiras Rastreáveis</h3>
+            <p>Nogueira, Freijó, Imbuia e Carvalho com certificação de origem e secagem lenta.</p>
+          </div>
+          <div class="pillar-item">
+            <span class="pillar-num">25 Anos</span>
+            <h3>Garantia Estrutural</h3>
+            <p>Ferragens alemãs ocultas, amortecimento silencioso e acabamento acetinado de alta resistência.</p>
+          </div>
         </div>
 
-        <div class="drawer-panel hidden" id="painterPanel">
-          <div class="panel-row">
-            <div class="bucket-indicator">
-              <span class="bucket-icon" id="activeBucketIcon" aria-hidden="true"></span>
+        <!-- Grid de Produtos -->
+        <div class="products-grid">
+          <article class="product-card reveal" data-product="Aparador Curvo Aurum">
+            <div class="product-visual">
+              <svg viewBox="0 0 360 220" fill="none" aria-hidden="true">
+                <rect x="44" y="76" width="272" height="74" rx="22" fill="#2A1C13" stroke="#E2A83B" stroke-width="1.5"/>
+                <rect x="64" y="84" width="232" height="58" rx="12" fill="#3D291C"/>
+                <g stroke="#C69255" stroke-width="2" opacity="0.8">
+                  <line x1="82" y1="86" x2="82" y2="140"/><line x1="94" y1="86" x2="94" y2="140"/>
+                  <line x1="106" y1="86" x2="106" y2="140"/><line x1="118" y1="86" x2="118" y2="140"/>
+                  <line x1="130" y1="86" x2="130" y2="140"/><line x1="142" y1="86" x2="142" y2="140"/>
+                  <line x1="154" y1="86" x2="154" y2="140"/><line x1="166" y1="86" x2="166" y2="140"/>
+                  <line x1="194" y1="86" x2="194" y2="140"/><line x1="206" y1="86" x2="206" y2="140"/>
+                  <line x1="218" y1="86" x2="218" y2="140"/><line x1="230" y1="86" x2="230" y2="140"/>
+                  <line x1="242" y1="86" x2="242" y2="140"/><line x1="254" y1="86" x2="254" y2="140"/>
+                  <line x1="266" y1="86" x2="266" y2="140"/><line x1="278" y1="86" x2="278" y2="140"/>
+                </g>
+                <line x1="88" y1="150" x2="82" y2="194" stroke="#E2A83B" stroke-width="3" stroke-linecap="round"/>
+                <line x1="272" y1="150" x2="278" y2="194" stroke="#E2A83B" stroke-width="3" stroke-linecap="round"/>
+              </svg>
+              <span class="product-tag">Nogueira &amp; Latão</span>
+            </div>
+            <div class="product-body">
+              <div class="product-meta">
+                <span>Linha Living</span>
+                <span>220 × 82 × 52 cm</span>
+              </div>
+              <h3>Aparador Curvo Aurum</h3>
+              <p>Laterais maciças moldadas a vapor, portas ripadas deslizantes e iluminação LED âmbar embutida.</p>
+              <button type="button" class="card-link select-project-btn">Cotar esta peça</button>
+            </div>
+          </article>
+
+          <article class="product-card reveal" data-product="Estante Arquitetônica Monolith">
+            <div class="product-visual">
+              <svg viewBox="0 0 360 220" fill="none" aria-hidden="true">
+                <rect x="74" y="26" width="212" height="168" rx="4" stroke="#0E1B2A" stroke-width="2" fill="#EAE5DC"/>
+                <line x1="74" y1="68" x2="286" y2="68" stroke="#6B442A" stroke-width="5"/>
+                <line x1="74" y1="112" x2="286" y2="112" stroke="#6B442A" stroke-width="5"/>
+                <line x1="74" y1="156" x2="286" y2="156" stroke="#6B442A" stroke-width="5"/>
+                <line x1="145" y1="26" x2="145" y2="112" stroke="#E2A83B" stroke-width="2"/>
+                <line x1="215" y1="68" x2="215" y2="156" stroke="#E2A83B" stroke-width="2"/>
+                <rect x="82" y="162" width="196" height="26" fill="#2A1C13"/>
+              </svg>
+              <span class="product-tag">Freijó &amp; Aço Carbono</span>
+            </div>
+            <div class="product-body">
+              <div class="product-meta">
+                <span>Linha Biblioteca</span>
+                <span>240 × 260 × 40 cm</span>
+              </div>
+              <h3>Estante Arquitetônica Monolith</h3>
+              <p>Prateleiras estruturadas em favo de madeira maciça com montantes metálicos ultradelgados.</p>
+              <button type="button" class="card-link select-project-btn">Cotar esta peça</button>
+            </div>
+          </article>
+
+          <article class="product-card reveal" data-product="Mesa de Jantar Escultural Âmbar">
+            <div class="product-visual">
+              <svg viewBox="0 0 360 220" fill="none" aria-hidden="true">
+                <ellipse cx="180" cy="88" rx="136" ry="22" fill="#5A3923" stroke="#E2A83B" stroke-width="1.5"/>
+                <path d="M52 92 C90 108, 270 108, 308 92 L300 102 C262 116, 98 116, 60 102 Z" fill="#2E1C11"/>
+                <path d="M126 108 L112 186 L138 186 L146 111 Z" fill="#3D2618"/>
+                <path d="M234 108 L248 186 L222 186 L214 111 Z" fill="#3D2618"/>
+              </svg>
+              <span class="product-tag">Imbuia Maciça</span>
+            </div>
+            <div class="product-body">
+              <div class="product-meta">
+                <span>Linha Sala de Jantar</span>
+                <span>280 × 76 × 115 cm</span>
+              </div>
+              <h3>Mesa Escultural Âmbar</h3>
+              <p>Tampo orgânico chanfrado em 45° com pés monolíticos facetados e seladora natural fosca.</p>
+              <button type="button" class="card-link select-project-btn">Cotar esta peça</button>
+            </div>
+          </article>
+
+          <article class="product-card reveal" data-product="Cozinha &amp; Gourmet Sob Medida">
+            <div class="product-visual">
+              <svg viewBox="0 0 360 220" fill="none" aria-hidden="true">
+                <rect x="42" y="34" width="276" height="46" rx="4" fill="#2A1C13"/>
+                <line x1="46" y1="82" x2="314" y2="82" stroke="#E2A83B" stroke-width="2.5"/>
+                <rect x="42" y="122" width="276" height="68" rx="4" fill="#182636"/>
+                <rect x="42" y="116" width="276" height="7" fill="#E8E3D9"/>
+                <line x1="112" y1="123" x2="112" y2="190" stroke="#E2A83B" stroke-width="1" opacity="0.5"/>
+                <line x1="180" y1="123" x2="180" y2="190" stroke="#E2A83B" stroke-width="1" opacity="0.5"/>
+                <line x1="248" y1="123" x2="248" y2="190" stroke="#E2A83B" stroke-width="1" opacity="0.5"/>
+              </svg>
+              <span class="product-tag">Laca Naval &amp; Carvalho</span>
+            </div>
+            <div class="product-body">
+              <div class="product-meta">
+                <span>Linha Gourmet</span>
+                <span>100% Sob Medida</span>
+              </div>
+              <h3>Sistema Gourmet Integrado</h3>
+              <p>Frentes sem puxadores aparentes, corrediças invisíveis de extração total e resistência térmica.</p>
+              <button type="button" class="card-link select-project-btn">Cotar esta peça</button>
+            </div>
+          </article>
+        </div>
+
+        <!-- Catálogo de Acabamentos Nobres -->
+        <div class="finishes-block reveal" id="acabamentos">
+          <div class="finishes-head">
+            <span class="eyebrow dark">Biblioteca de Materiais</span>
+            <h3>Acabamentos &amp; Texturas Naturais</h3>
+          </div>
+
+          <div class="finishes-grid">
+            <div class="finish-card">
+              <span class="finish-swatch swatch-nogueira" aria-hidden="true"></span>
               <div>
-                <small>Acabamento selecionado</small>
-                <strong id="activePaintName">Verde Sálvia Acetinado</strong>
-              </div>
-            </div>
-            <div class="tools">
-              <button type="button" class="pill active" id="toolBrushBtn" title="Aplicar por peça">Pincel</button>
-              <button type="button" class="pill" id="toolRollerBtn" title="Aplicar em todo o móvel">Rolo</button>
-              <button type="button" class="pill" id="clearPaintBtn" title="Restaurar madeira base">Restaurar</button>
-            </div>
-          </div>
-          <div class="paint-buckets-row" id="paintBucketsRow" role="radiogroup" aria-label="Cores e lacas"></div>
-          <p class="note" id="paintedStatusText">Toque em cada porta, lateral, gaveta ou tampo no 3D para trocar o acabamento.</p>
-        </div>
-
-        <div class="drawer-panel hidden" id="detailPanel">
-          <div class="panel-row">
-            <strong>Plano de corte e cotas</strong>
-            <span class="badge" id="detailTotalBadge">120 x 85 x 56 cm</span>
-          </div>
-          <div class="detail-parts-grid" id="detailSummaryList"></div>
-          <p class="hw-legend"><i></i>Os pontos dourados no 3D mostram onde vão os parafusos, as dobradiças e as corrediças.</p>
-          <div class="bom-box" id="bomBox"></div>
-        </div>
-
-        <div class="stage-card" id="stageCard">
-          <div class="stage-viewport">
-            <div class="stage-top">
-              <span class="finish-tag" id="currentFinishLabel">Espresso e Quartzo Aveia</span>
-              <button type="button" class="pill pill-ar" id="arCameraBtn" title="Ver o móvel em escala real no ambiente">Escala real (AR)</button>
-            </div>
-            <div class="stage-toast" id="stageToast" role="status" aria-live="polite">Móvel atualizado em 3D</div>
-            <p class="stage-hint" id="stageHint">Arraste para girar · Toque na porta para abrir</p>
-            <div class="painter-hover-tag hidden" id="painterTooltip"></div>
-            <div class="dimension-overlay hidden" id="dimensionOverlay" aria-hidden="true"></div>
-            <div id="canvasContainer" class="canvas-container" aria-label="Móvel em 3D, interativo"></div>
-          </div>
-
-          <div class="stage-controls">
-            <div class="control-row control-row-main">
-              <button class="pill" id="replayBtn" type="button">Montar</button>
-              <label class="range-label" for="explodeRange">
-                <span>Vista explodida</span>
-                <input type="range" id="explodeRange" min="0" max="100" value="0" />
-              </label>
-              <div class="control-pair">
-                <button class="pill" id="doorsBtn" type="button"><span id="doorsBtnText">Abrir portas</span></button>
-                <button class="pill" id="stageSave360Btn" type="button">360°</button>
+                <strong>Nogueira Americana</strong>
+                <small>Veios profundos · Óleo natural acetinado</small>
               </div>
             </div>
 
-            <div class="control-row control-row-steps">
-              <div class="steps-mini">
-                <span class="label">Etapas: <b id="assemblyStatus">Montado</b></span>
-                <button class="step-chip active" data-stage="0.35" type="button">Estrutura e base</button>
-                <button class="step-chip" data-stage="1" type="button">Frentes e tampo</button>
+            <div class="finish-card">
+              <span class="finish-swatch swatch-freijo" aria-hidden="true"></span>
+              <div>
+                <strong>Freijó Catedral</strong>
+                <small>Tonalidade dourada · Toque aveludado</small>
               </div>
-              <button class="btn btn-accent btn-sm btn-anim" id="animateBuildBtn" type="button">Simular montagem</button>
             </div>
 
-            <div class="control-row control-row-finish">
-              <span class="label">Tom da madeira</span>
-              <div class="swatch-row" role="radiogroup" aria-label="Tom base da madeira">
-                <button class="swatch-btn active" data-finish="espresso" style="--swatch-color: #2b1d14" aria-label="Nogueira profunda" title="Nogueira profunda"></button>
-                <button class="swatch-btn" data-finish="oat" style="--swatch-color: #d9a773" aria-label="Freijó e carvalho" title="Freijó e carvalho"></button>
-                <button class="swatch-btn" data-finish="sage" style="--swatch-color: #3a4d39" aria-label="Verde-musgo" title="Verde-musgo"></button>
+            <div class="finish-card">
+              <span class="finish-swatch swatch-ebanizado" aria-hidden="true"></span>
+              <div>
+                <strong>Carvalho Ebanizado</strong>
+                <small>Poro aberto · Tingimento mineral escuro</small>
+              </div>
+            </div>
+
+            <div class="finish-card">
+              <span class="finish-swatch swatch-latao" aria-hidden="true"></span>
+              <div>
+                <strong>Latão Escovado Fosco</strong>
+                <small>Perfis, puxadores e pés estruturais</small>
               </div>
             </div>
           </div>
         </div>
-      </div>
-    </section>
-
-    <section class="strip container" aria-label="O que fazemos">
-      <div class="card mini"><span class="mini-dot"></span><strong>Marcenaria</strong><span>Armários, camas, mesas e painéis</span></div>
-      <div class="card mini"><span class="mini-dot"></span><strong>Serralheria</strong><span>Metalon com tampo de madeira</span></div>
-      <div class="card mini"><span class="mini-dot"></span><strong>Projeto em 3D</strong><span>Medidas, ferragens e pintura</span></div>
-      <div class="card mini"><span class="mini-dot"></span><strong>Atendimento</strong><span>WhatsApp (21) 98281-4880</span></div>
-    </section>
-
-    <!-- CONFIGURADOR -->
-    <section id="planejador" class="section container">
-      <header class="section-head">
-        <div>
-          <h2>Descreva o móvel</h2>
-          <p class="label">Digite o que precisa ou escolha um modelo pronto abaixo</p>
-        </div>
-        <span class="badge">Sobe para o 3D ao criar</span>
-      </header>
-
-      <div class="card creator">
-        <div class="creator-top">
-          <label for="customPrompt" class="creator-title">O que você quer criar?</label>
-          <span class="note">Pressione Enter ou clique em Criar em 3D</span>
-        </div>
-
-        <textarea id="customPrompt" rows="2" placeholder="Ex.: balcão ripado de 180 cm com LED frio, divisória e prateleira atrás"></textarea>
-
-        <div class="chips" aria-label="Atalhos">
-          <button type="button" class="idea-chip active" data-w="120" data-h="85" data-d="56" data-idea="Quero criar um armário de pia com cuba inox e prateleira interna">Armário de pia</button>
-          <button type="button" class="idea-chip" data-w="200" data-h="220" data-d="58" data-idea="Quero criar um guarda-roupa com cabideiro, maleiro e gavetas">Guarda-roupa</button>
-          <button type="button" class="idea-chip" data-w="210" data-h="210" data-d="56" data-idea="Quero criar um armário de cozinha completo com balcão e aéreo">Armário de cozinha</button>
-          <button type="button" class="idea-chip" data-w="180" data-h="94" data-d="56" data-idea="Quero criar um balcão ripado com iluminação LED quente">Balcão ripado</button>
-          <button type="button" class="idea-chip" data-w="140" data-h="190" data-d="38" data-idea="Quero criar uma estante com nichos e portas inferiores">Estante</button>
-        </div>
-
-        <div class="dims" id="dimensionsRow">
-          <div class="field"><label for="dimWidth">Largura (cm)</label><input type="number" id="dimWidth" min="40" max="450" placeholder="120" /></div>
-          <div class="field"><label for="dimHeight">Altura (cm)</label><input type="number" id="dimHeight" min="40" max="300" placeholder="85" /></div>
-          <div class="field"><label for="dimDepth">Profundidade (cm)</label><input type="number" id="dimDepth" min="25" max="120" placeholder="56" /></div>
-        </div>
-
-        <div class="actions creator-actions">
-          <button type="button" class="btn btn-accent btn-lg btn-anim" id="generateFurnitureBtn">Criar em 3D</button>
-          <button type="button" class="btn btn-line btn-lg btn-anim" id="openEditorBtn">Abrir no Modo Editor</button>
-          <button type="button" class="btn btn-ghost btn-lg btn-anim" id="surpriseFurnitureBtn">Sugestão do ateliê</button>
-        </div>
-
-        <p class="specs" id="generatedSpecs">Projeto ativo: <strong>Armário de pia</strong>, 120 x 85 x 56 cm, 2 portas e prateleira</p>
-      </div>
-    </section>
-
-    <section id="engenharia" class="section container">
-      <header class="section-head"><h2>O que vai no projeto</h2><p class="label">Do corte à ferragem</p></header>
-      <div class="grid-3">
-        <article class="card feature"><span class="rule" aria-hidden="true"></span><h3>Corte e encaixe</h3><p>Painéis de 22 mm com esquadro conferido e veios alinhados entre as peças.</p></article>
-        <article class="card feature"><span class="rule" aria-hidden="true"></span><h3>Ferragens no 3D</h3><p>Dobradiças, corrediças e parafusos aparecem no modelo, com quantidade e medida.</p></article>
-        <article class="card feature"><span class="rule" aria-hidden="true"></span><h3>Acabamento por peça</h3><p>Troque a madeira ou a cor de cada peça antes de mandar produzir.</p></article>
-      </div>
-    </section>
-
-    <section id="catalogo" class="section container">
-      <header class="section-head"><h2>Catálogo de modelos</h2><p class="label" id="catalogCount"></p></header>
-      <div class="cat-controls">
-        <input type="search" id="catalogSearch" placeholder="Buscar: guarda-roupa, gavetas, nichos, metalon" aria-label="Buscar móvel" />
-        <div class="cat-filters" role="group" aria-label="Filtrar por ambiente">
-          <button type="button" class="cat-filter active" data-fam="all">Todos</button>
-          <button type="button" class="cat-filter" data-fam="cozinha">Cozinha</button>
-          <button type="button" class="cat-filter" data-fam="quarto">Quarto</button>
-          <button type="button" class="cat-filter" data-fam="sala">Sala</button>
-          <button type="button" class="cat-filter" data-fam="banheiro">Banheiro</button>
-          <button type="button" class="cat-filter" data-fam="escritorio">Escritório</button>
-          <button type="button" class="cat-filter" data-fam="lavanderia">Lavanderia</button>
-          <button type="button" class="cat-filter" data-fam="infantil">Infantil</button>
-          <button type="button" class="cat-filter" data-fam="hall">Hall e varanda</button>
-          <button type="button" class="cat-filter" data-fam="comercial">Comercial</button>
-          <button type="button" class="cat-filter" data-fam="metalon">Metalon</button>
-        </div>
-      </div>
-      <div class="cat-grid" id="catalogGrid"></div>
-      <button type="button" class="btn btn-line cat-more btn-anim" id="catalogMore">Ver mais modelos</button>
-    </section>
-
-    <section id="como-funciona" class="section container">
-      <header class="section-head"><h2>Como funciona</h2><p class="label">Três passos</p></header>
-      <div class="grid-3">
-        <article class="step"><p class="label">Passo 1</p><h3>Descreva</h3><p>Escreva o móvel ou escolha um modelo do catálogo.</p></article>
-        <article class="step"><p class="label">Passo 2</p><h3>Ajuste</h3><p>Mude medidas, peças e cores no 3D ou no Modo Editor.</p></article>
-        <article class="step"><p class="label">Passo 3</p><h3>Peça</h3><p>O marceneiro recebe o projeto exato e a lista de ferragens.</p></article>
-      </div>
-    </section>
-
-    <section id="projetos" class="section container">
-      <header class="section-head"><h2>Modelos para começar</h2><p class="label">Toque para personalizar</p></header>
-      <div class="grid-4" id="worksGrid">
-        <article class="card work-card" data-env="banheiro" data-preset-prompt="Quero criar um armário de pia de 120cm com cuba inox, 2 portas e prateleira interna"><span class="rule" aria-hidden="true"></span><h3>Gabinete de pia</h3><p>Resistente à umidade, com prateleira interna.</p><button type="button" class="text-action">Personalizar</button></article>
-        <article class="card work-card" data-env="dormitorio" data-preset-prompt="Quero criar um guarda-roupa de 200cm por 220cm com 4 portas, cabideiro, maleiro e gavetas"><span class="rule" aria-hidden="true"></span><h3>Guarda-roupa</h3><p>Quatro portas, cabideiro, maleiro e gavetas.</p><button type="button" class="text-action">Personalizar</button></article>
-        <article class="card work-card" data-env="cozinha" data-preset-prompt="Quero criar um armário de cozinha de 210cm completo com balcão inferior, gavetas e armário aéreo"><span class="rule" aria-hidden="true"></span><h3>Cozinha completa</h3><p>Balcão inferior, gavetas e armário aéreo.</p><button type="button" class="text-action">Personalizar</button></article>
-        <article class="card work-card" data-env="sala" data-preset-prompt="Quero criar um balcão ripado de 180cm com iluminação LED quente"><span class="rule" aria-hidden="true"></span><h3>Balcão ripado</h3><p>Ripas verticais com canal de luz embutido.</p><button type="button" class="text-action">Personalizar</button></article>
-      </div>
-    </section>
-
-    <section id="contato" class="section container">
-      <div class="contact-grid">
-        <div class="card contact-info">
-          <h2>Peça pelo WhatsApp</h2>
-          <p>As medidas, as ferragens e as cores escolhidas vão junto, com um link que abre o seu móvel exato em 3D.</p>
-          <p class="label">WhatsApp (21) 98281-4880</p>
-        </div>
-        <form class="card contact-form" id="quoteForm">
-          <div class="field"><label for="clientName">Seu nome</label><input type="text" id="clientName" placeholder="Como podemos te chamar?" required /></div>
-          <div class="field"><label for="projectType">Móvel configurado</label><input type="text" id="projectType" value="Armário de pia (120 x 85 x 56 cm)" required /></div>
-          <div class="field"><label for="finishChoice">Madeira e acabamento</label>
-            <select id="finishChoice">
-              <option value="Espresso (Madeira Escura / Nogueira)">Nogueira americana (escura)</option>
-              <option value="Oat (Madeira Clara / Aveia)">Freijó natural / carvalho mel</option>
-              <option value="Sage Green (Verde Sálvia)">Laca off-white / verde sálvia</option>
-            </select>
-          </div>
-          <div class="field"><label for="projectNotes">Observações</label><textarea id="projectNotes" rows="3" placeholder="Detalhes de medidas, divisões e acabamentos"></textarea></div>
-          <button type="submit" class="btn btn-accent btn-lg btn-anim">Enviar projeto pelo WhatsApp</button>
-          <button type="button" class="btn btn-line btn-anim" id="saveImageBtn">Exportar vista 360° interativa</button>
-          <p class="form-feedback" id="formFeedback" role="status"></p>
-        </form>
       </div>
     </section>
   </main>
 
-  <a class="wa-fab" id="waFab" href="https://wa.me/5521982814880?text=Ol%C3%A1!%20Gostaria%20de%20or%C3%A7ar%20um%20projeto%20sob%20medida%20na%20ZacFurniture." target="_blank" rel="noopener" aria-label="Chamar no WhatsApp">
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.14 1.6 5.95L0 24l6.33-1.66a11.86 11.86 0 0 0 5.73 1.46h.01c6.55 0 11.9-5.34 11.9-11.9 0-3.18-1.24-6.17-3.45-8.42ZM12.07 21.8h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.76.99 1-3.66-.24-.38a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.13 1.03 7 2.9a9.83 9.83 0 0 1 2.9 7c0 5.46-4.44 9.89-9.89 9.89Zm5.43-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.07.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.08 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35Z"/></svg>
-    <span>WhatsApp</span>
-  </a>
+  <!-- RODAPÉ ESCURO COM FORMULÁRIO MINIMALISTA DE ORÇAMENTO -->
+  <footer class="dark-footer" id="orcamento">
+    <div class="container footer-grid">
+      <div class="footer-intro reveal">
+        <span class="eyebrow">Atendimento Exclusivo</span>
+        <h2>Traga o seu projeto para a bancada.</h2>
+        <p>
+          Nossa equipe técnica analisa plantas arquitetônicas, sugere especificações de madeiras e ferragens e apresenta o estudo tridimensional completo antes da produção.
+        </p>
 
-  <footer class="foot">
-    <div class="container foot-inner">
-      <p class="foot-claim">Móveis que ficam, feitos sob medida.</p>
-      <a href="#contato" class="btn btn-dark btn-lg btn-anim">Pedir orçamento</a>
+        <ul class="contact-details">
+          <li><span>Ateliê &amp; Fábrica</span><strong>Distrito Industrial · Atendimento Nacional</strong></li>
+          <li><span>Consultoria Técnica</span><strong>projetos@verticemarcenaria.com.br</strong></li>
+          <li><span>Linha Direta</span><strong>+55 (21) 98281-4880</strong></li>
+        </ul>
+      </div>
+
+      <form class="quote-form reveal" id="quoteForm" novalidate>
+        <div class="form-group">
+          <label for="clientName">Nome ou Escritório de Arquitetura</label>
+          <input type="text" id="clientName" name="clientName" placeholder="Ex.: Arq. Helena Vasconcelos" required />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="clientContact">E-mail ou WhatsApp</label>
+            <input type="text" id="clientContact" name="clientContact" placeholder="(21) 99999-0000" required />
+          </div>
+
+          <div class="form-group">
+            <label for="projectInterest">Peça ou Ambiente</label>
+            <input type="text" id="projectInterest" name="projectInterest" placeholder="Ex.: Aparador Curvo / Living" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="projectBrief">Medidas aproximadas &amp; madeira desejada</label>
+          <textarea id="projectBrief" name="projectBrief" rows="3" placeholder="Descreva dimensões, prazos ou detalhes do projeto..."></textarea>
+        </div>
+
+        <div class="form-footer">
+          <button type="submit" class="btn btn-gold btn-full">Solicitar Estudo &amp; Orçamento</button>
+          <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
+        </div>
+      </form>
+    </div>
+
+    <div class="container footer-bottom">
+      <span class="brand-text">VÉRTICE</span>
+      <small>© 2026 Vértice Alta Marcenaria. Engenharia e precisão em madeira maciça.</small>
     </div>
   </footer>
 
-  <script type="module">
-    const mods = [
-      './data/shared.js',
-      './data/furniture.js',
-      './data/accessories.js',
-      './data/catalog.js',
-      './data/bom.js',
-      './site-ui.js',
-      './core/core-state.js',
-      './core/core-scene.js',
-      './core/core-materials.js',
-      './core/core-paint3d.js',
-      './core/core-registry.js',
-      './build/build-parser.js',
-      './build/build-cabinets.js',
-      './build/build-metalon.js',
-      './build/build-modular.js',
-      './build/build-custom.js',
-      './mode/mode-detail.js',
-      './mode/mode-painter.js',
-      './core/core-dust.js',
-      './app/app-engine.js',
-      './app/app-events.js',
-      './app/app-loop.js',
-      './mode/mode-hardware.js',
-      './app/app-bridge.js',
-      './app/app-share.js',
-      './app/app-catalogui.js'
-    ];
-
-    (async () => {
-      for (const m of mods) {
-        try {
-          await import(m);
-        } catch (e) {
-          const hint = document.getElementById('stageHint');
-          if (hint) hint.textContent = 'Falhou em ' + m + ' -> ' + e.message;
-          break;
-        }
-      }
-    })();
-  </script>
-
-  <script>
-    (() => {
-      let toastTimer = 0;
-
-      function focusStage3D(label = 'Móvel atualizado em 3D') {
-        const anchor = document.getElementById('stageAnchor') || document.getElementById('stageCard');
-        const stageCard = document.getElementById('stageCard');
-        const stageToast = document.getElementById('stageToast');
-        const topbar = document.getElementById('topbar');
-
-        if (anchor) {
-          const headerH = topbar ? topbar.getBoundingClientRect().height : 64;
-          const targetY = Math.max(0, window.scrollY + anchor.getBoundingClientRect().top - headerH - 12);
-          window.scrollTo({ top: targetY, behavior: 'smooth' });
-        }
-
-        if (stageCard) {
-          stageCard.classList.remove('is-updated');
-          void stageCard.offsetWidth;
-          stageCard.classList.add('is-updated');
-          setTimeout(() => stageCard.classList.remove('is-updated'), 1400);
-        }
-
-        if (stageToast) {
-          stageToast.textContent = label;
-          stageToast.classList.add('show');
-          clearTimeout(toastTimer);
-          toastTimer = setTimeout(() => stageToast.classList.remove('show'), 2400);
-        }
-      }
-
-      window.zfFocusStage3D = focusStage3D;
-
-      document.addEventListener('click', (e) => {
-        const genBtn = e.target.closest('#generateFurnitureBtn');
-        if (genBtn) {
-          setTimeout(() => focusStage3D('Novo móvel gerado em 3D'), 90);
-          return;
-        }
-
-        const surpriseBtn = e.target.closest('#surpriseFurnitureBtn');
-        if (surpriseBtn) {
-          setTimeout(() => focusStage3D('Sugestão do ateliê carregada'), 90);
-          return;
-        }
-
-        const ideaChip = e.target.closest('.idea-chip');
-        if (ideaChip) {
-          setTimeout(() => focusStage3D(`${ideaChip.textContent.trim()} em 3D`), 90);
-          return;
-        }
-
-        const workCard = e.target.closest('.work-card');
-        if (workCard) {
-          const title = workCard.querySelector('h3')?.textContent?.trim() || 'Modelo';
-          setTimeout(() => focusStage3D(`${title} carregado em 3D`), 90);
-          return;
-        }
-
-        const catCard = e.target.closest('#catalogGrid .cat-card, #catalogGrid button');
-        if (catCard) {
-          setTimeout(() => focusStage3D('Modelo do catálogo no palco 3D'), 100);
-        }
-
-        const rippleTarget = e.target.closest('.btn, .pill, .idea-chip, .cat-filter, .mode-tab, .step-chip');
-        if (rippleTarget && !rippleTarget.disabled) {
-          const rect = rippleTarget.getBoundingClientRect();
-          const size = Math.max(rect.width, rect.height) * 1.4;
-          const wave = document.createElement('span');
-          wave.className = 'btn-ripple';
-          wave.style.width = wave.style.height = `${size}px`;
-          wave.style.left = `${e.clientX - rect.left - size / 2}px`;
-          wave.style.top = `${e.clientY - rect.top - size / 2}px`;
-          rippleTarget.appendChild(wave);
-          wave.addEventListener('animationend', () => wave.remove(), { once: true });
-        }
-      });
-
-      const promptInput = document.getElementById('customPrompt');
-      if (promptInput) {
-        promptInput.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter' && !e.shiftKey) {
-            e.preventDefault();
-            document.getElementById('generateFurnitureBtn')?.click();
-          }
-        });
-      }
-
-      ['dimWidth', 'dimHeight', 'dimDepth'].forEach((id) => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        el.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter') {
-            e.preventDefault();
-            document.getElementById('generateFurnitureBtn')?.click();
-          }
-        });
-      });
-    })();
-  </script>
+  <!-- Dependências Three.js & GSAP ScrollTrigger -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <script src="./script.js"></script>
 </body>
 </html>
