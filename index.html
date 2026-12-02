@@ -9,10 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=12" />
+  <link rel="stylesheet" href="./style.css?v=11" />
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" />
-  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
   <script type="importmap">
   { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
   </script>
@@ -32,7 +30,6 @@
 
     <nav class="nav" aria-label="Navegação principal">
       <a href="#planejador">Configurador</a>
-      <a href="#engenharia">Engenharia</a>
       <a href="#catalogo">Catálogo</a>
       <a href="#como-funciona">Como funciona</a>
       <a href="editor.html">Modo Editor</a>
@@ -54,7 +51,6 @@
     </div>
     <nav class="drawer-links">
       <a href="#planejador" class="mobile-link">Configurador</a>
-      <a href="#engenharia" class="mobile-link">Engenharia</a>
       <a href="#catalogo" class="mobile-link">Catálogo</a>
       <a href="#como-funciona" class="mobile-link">Como funciona</a>
       <a href="editor.html" class="mobile-link">Modo Editor</a>
@@ -64,125 +60,100 @@
   </aside>
 
   <main>
-    <!-- HERO SCROLLYTELLING PINADO: Da Madeira Bruta ao Móvel 3D -->
-    <section id="inicio" class="hero hero-story" aria-label="Apresentação interativa ZacFurniture">
-      <div class="hero-sticky" id="heroSticky">
-        <div class="hero-ambient-glow" aria-hidden="true"></div>
+    <!-- HERO: apresentação à esquerda, palco 3D interativo à direita -->
+    <section id="inicio" class="hero container">
+      <div class="hero-copy card">
+        <span class="eyebrow-pill"><i aria-hidden="true"></i>Marcenaria e serralheria sob medida</span>
+        <h1 id="heroTitle">Móveis sob medida, vistos antes de existir.</h1>
+        <p class="lead">Monte em 3D, confira medidas e ferragens na hora e envie direto para o marceneiro.</p>
+        <div class="actions hero-actions">
+          <a href="#planejador" class="btn btn-accent btn-lg btn-anim">Montar meu móvel</a>
+          <a href="#catalogo" class="btn btn-line btn-lg btn-anim">Ver catálogo</a>
+        </div>
+        <div class="hero-metrics">
+          <div><strong>360°</strong><span>Visualização livre</span></div>
+          <div><strong>22 mm</strong><span>Plano de corte</span></div>
+          <div><strong>100%</strong><span>Sob medida</span></div>
+        </div>
+      </div>
 
-        <div class="hero-grid container">
-          <div class="hero-copy card" id="heroCopyCard">
-            <div class="story-stepper" id="storyStepper" aria-label="Etapas da fabricação">
-              <span class="story-act-pill is-active" data-act="1">01 · Matéria-prima</span>
-              <span class="story-act-pill" data-act="2">02 · Corte 22 mm</span>
-              <span class="story-act-pill" data-act="3">03 · Alinhamento</span>
-              <span class="story-act-pill" data-act="4">04 · Palco 3D</span>
+      <div class="stage-wrapper" id="stageAnchor">
+        <div class="mode-tabs" id="modeTabsBar" role="toolbar" aria-label="Modos de visualização">
+          <button type="button" class="mode-tab active" id="quickViewModeBtn" aria-pressed="true">Vista estúdio</button>
+          <button type="button" class="mode-tab" id="detailModeBtn" aria-pressed="false">Modo detalhado</button>
+          <button type="button" class="mode-tab" id="painterModeBtn" aria-pressed="false">Pintura por peça</button>
+        </div>
+
+        <div class="drawer-panel hidden" id="painterPanel">
+          <div class="panel-row">
+            <div class="bucket-indicator">
+              <span class="bucket-icon" id="activeBucketIcon" aria-hidden="true"></span>
+              <div>
+                <small>Acabamento selecionado</small>
+                <strong id="activePaintName">Verde Sálvia Acetinado</strong>
+              </div>
             </div>
-
-            <span class="eyebrow-pill" id="heroEyebrow"><i aria-hidden="true"></i>Marcenaria e serralheria sob medida</span>
-            <h1 id="heroTitle">Móveis sob medida, vistos antes de existir.</h1>
-            <p class="lead" id="heroStoryLead">Da tora maciça de madeira nobre ao corte de precisão de 22 mm: role para acompanhar a fabricação em tempo real.</p>
-
-            <div class="story-progress-track" aria-hidden="true">
-              <div class="story-progress-fill" id="storyProgressFill"></div>
-            </div>
-
-            <div class="actions hero-actions">
-              <a href="#planejador" class="btn btn-accent btn-lg btn-anim">Montar meu móvel</a>
-              <a href="#catalogo" class="btn btn-line btn-lg btn-anim">Ver catálogo</a>
-            </div>
-
-            <div class="hero-metrics">
-              <div><strong>360°</strong><span>Visualização livre</span></div>
-              <div><strong>22 mm</strong><span>Plano de corte</span></div>
-              <div><strong>100%</strong><span>Sob medida</span></div>
-            </div>
-
-            <div class="scroll-cue" id="heroScrollCue" aria-hidden="true">
-              <span>Role para cortar e montar</span>
-              <i class="scroll-cue-line"></i>
+            <div class="tools">
+              <button type="button" class="pill active" id="toolBrushBtn" title="Aplicar por peça">Pincel</button>
+              <button type="button" class="pill" id="toolRollerBtn" title="Aplicar em todo o móvel">Rolo</button>
+              <button type="button" class="pill" id="clearPaintBtn" title="Restaurar madeira base">Restaurar</button>
             </div>
           </div>
+          <div class="paint-buckets-row" id="paintBucketsRow" role="radiogroup" aria-label="Cores e lacas"></div>
+          <p class="note" id="paintedStatusText">Toque em cada porta, lateral, gaveta ou tampo no 3D para trocar o acabamento.</p>
+        </div>
 
-          <div class="stage-wrapper is-story-active" id="stageAnchor">
-            <div class="mode-tabs" id="modeTabsBar" role="toolbar" aria-label="Modos de visualização">
-              <button type="button" class="mode-tab active" id="quickViewModeBtn" aria-pressed="true">Vista estúdio</button>
-              <button type="button" class="mode-tab" id="detailModeBtn" aria-pressed="false">Modo detalhado</button>
-              <button type="button" class="mode-tab" id="painterModeBtn" aria-pressed="false">Pintura por peça</button>
+        <div class="drawer-panel hidden" id="detailPanel">
+          <div class="panel-row">
+            <strong>Plano de corte e cotas</strong>
+            <span class="badge" id="detailTotalBadge">120 x 85 x 56 cm</span>
+          </div>
+          <div class="detail-parts-grid" id="detailSummaryList"></div>
+          <p class="hw-legend"><i></i>Os pontos dourados no 3D mostram onde vão os parafusos, as dobradiças e as corrediças.</p>
+          <div class="bom-box" id="bomBox"></div>
+        </div>
+
+        <div class="stage-card" id="stageCard">
+          <div class="stage-viewport">
+            <div class="stage-top">
+              <span class="finish-tag" id="currentFinishLabel">Espresso e Quartzo Aveia</span>
+              <button type="button" class="pill pill-ar" id="arCameraBtn" title="Ver o móvel em escala real no ambiente">Escala real (AR)</button>
+            </div>
+            <div class="stage-toast" id="stageToast" role="status" aria-live="polite">Móvel atualizado em 3D</div>
+            <p class="stage-hint" id="stageHint">Arraste para girar · Toque na porta para abrir</p>
+            <div class="painter-hover-tag hidden" id="painterTooltip"></div>
+            <div class="dimension-overlay hidden" id="dimensionOverlay" aria-hidden="true"></div>
+            <div id="canvasContainer" class="canvas-container" aria-label="Móvel em 3D, interativo"></div>
+          </div>
+
+          <div class="stage-controls">
+            <div class="control-row control-row-main">
+              <button class="pill" id="replayBtn" type="button">Montar</button>
+              <label class="range-label" for="explodeRange">
+                <span>Vista explodida</span>
+                <input type="range" id="explodeRange" min="0" max="100" value="0" />
+              </label>
+              <div class="control-pair">
+                <button class="pill" id="doorsBtn" type="button"><span id="doorsBtnText">Abrir portas</span></button>
+                <button class="pill" id="stageSave360Btn" type="button">360°</button>
+              </div>
             </div>
 
-            <div class="drawer-panel hidden" id="painterPanel">
-              <div class="panel-row">
-                <div class="bucket-indicator">
-                  <span class="bucket-icon" id="activeBucketIcon" aria-hidden="true"></span>
-                  <div>
-                    <small>Acabamento selecionado</small>
-                    <strong id="activePaintName">Verde Sálvia Acetinado</strong>
-                  </div>
-                </div>
-                <div class="tools">
-                  <button type="button" class="pill active" id="toolBrushBtn" title="Aplicar por peça">Pincel</button>
-                  <button type="button" class="pill" id="toolRollerBtn" title="Aplicar em todo o móvel">Rolo</button>
-                  <button type="button" class="pill" id="clearPaintBtn" title="Restaurar madeira base">Restaurar</button>
-                </div>
+            <div class="control-row control-row-steps">
+              <div class="steps-mini">
+                <span class="label">Etapas: <b id="assemblyStatus">Montado</b></span>
+                <button class="step-chip active" data-stage="0.35" type="button">Estrutura e base</button>
+                <button class="step-chip" data-stage="1" type="button">Frentes e tampo</button>
               </div>
-              <div class="paint-buckets-row" id="paintBucketsRow" role="radiogroup" aria-label="Cores e lacas"></div>
-              <p class="note" id="paintedStatusText">Toque em cada porta, lateral, gaveta ou tampo no 3D para trocar o acabamento.</p>
+              <button class="btn btn-accent btn-sm btn-anim" id="animateBuildBtn" type="button">Simular montagem</button>
             </div>
 
-            <div class="drawer-panel hidden" id="detailPanel">
-              <div class="panel-row">
-                <strong>Plano de corte e cotas</strong>
-                <span class="badge" id="detailTotalBadge">120 x 85 x 56 cm</span>
-              </div>
-              <div class="detail-parts-grid" id="detailSummaryList"></div>
-              <p class="hw-legend"><i></i>Os pontos dourados no 3D mostram onde vão os parafusos, as dobradiças e as corrediças.</p>
-              <div class="bom-box" id="bomBox"></div>
-            </div>
-
-            <div class="stage-card" id="stageCard">
-              <div class="stage-viewport">
-                <div class="stage-top">
-                  <span class="finish-tag" id="currentFinishLabel">Espresso e Quartzo Aveia</span>
-                  <button type="button" class="pill pill-ar" id="arCameraBtn" title="Ver o móvel em escala real no ambiente">Escala real (AR)</button>
-                </div>
-                <div class="stage-toast" id="stageToast" role="status" aria-live="polite">Móvel atualizado em 3D</div>
-                <div class="story-stage-badge" id="storyStageBadge" aria-live="polite">Ato 01 · Madeira Maciça Nobre</div>
-                <p class="stage-hint" id="stageHint">Arraste para girar · Toque na porta para abrir</p>
-                <div class="painter-hover-tag hidden" id="painterTooltip"></div>
-                <div class="dimension-overlay hidden" id="dimensionOverlay" aria-hidden="true"></div>
-                <div id="canvasContainer" class="canvas-container" aria-label="Móvel em 3D, interativo"></div>
-              </div>
-
-              <div class="stage-controls">
-                <div class="control-row control-row-main">
-                  <button class="pill" id="replayBtn" type="button">Montar</button>
-                  <label class="range-label" for="explodeRange">
-                    <span>Vista explodida</span>
-                    <input type="range" id="explodeRange" min="0" max="100" value="0" />
-                  </label>
-                  <div class="control-pair">
-                    <button class="pill" id="doorsBtn" type="button"><span id="doorsBtnText">Abrir portas</span></button>
-                    <button class="pill" id="stageSave360Btn" type="button">360°</button>
-                  </div>
-                </div>
-
-                <div class="control-row control-row-steps">
-                  <div class="steps-mini">
-                    <span class="label">Etapas: <b id="assemblyStatus">Montado</b></span>
-                    <button class="step-chip active" data-stage="0.35" type="button">Estrutura e base</button>
-                    <button class="step-chip" data-stage="1" type="button">Frentes e tampo</button>
-                  </div>
-                  <button class="btn btn-accent btn-sm btn-anim" id="animateBuildBtn" type="button">Simular montagem</button>
-                </div>
-
-                <div class="control-row control-row-finish">
-                  <span class="label">Tom da madeira</span>
-                  <div class="swatch-row" role="radiogroup" aria-label="Tom base da madeira">
-                    <button class="swatch-btn active" data-finish="espresso" style="--swatch-color: #2b1d14" aria-label="Nogueira profunda" title="Nogueira profunda"></button>
-                    <button class="swatch-btn" data-finish="oat" style="--swatch-color: #d9a773" aria-label="Freijó e carvalho" title="Freijó e carvalho"></button>
-                    <button class="swatch-btn" data-finish="sage" style="--swatch-color: #3a4d39" aria-label="Verde-musgo" title="Verde-musgo"></button>
-                  </div>
-                </div>
+            <div class="control-row control-row-finish">
+              <span class="label">Tom da madeira</span>
+              <div class="swatch-row" role="radiogroup" aria-label="Tom base da madeira">
+                <button class="swatch-btn active" data-finish="espresso" style="--swatch-color: #2b1d14" aria-label="Nogueira profunda" title="Nogueira profunda"></button>
+                <button class="swatch-btn" data-finish="oat" style="--swatch-color: #d9a773" aria-label="Freijó e carvalho" title="Freijó e carvalho"></button>
+                <button class="swatch-btn" data-finish="sage" style="--swatch-color: #3a4d39" aria-label="Verde-musgo" title="Verde-musgo"></button>
               </div>
             </div>
           </div>
@@ -239,51 +210,12 @@
       </div>
     </section>
 
-    <!-- SEÇÃO EDITORIAL CLARA: Engenharia + Leque Interativo de Chapas -->
-    <section id="engenharia" class="section theme-editorial-light">
-      <div class="container">
-        <header class="section-head">
-          <div>
-            <span class="editorial-kicker">Especificação técnica</span>
-            <h2>O que vai no projeto</h2>
-          </div>
-          <p class="label">Do corte à ferragem</p>
-        </header>
-
-        <div class="editorial-showcase">
-          <div class="veneer-fan-card" id="veneerFanStage" aria-label="Amostragem de chapas e acabamentos em leque">
-            <div class="veneer-fan-head">
-              <span>Lâminas &amp; Chapas 22 mm</span>
-              <small>Role para abrir o leque</small>
-            </div>
-            <div class="veneer-fan-stack" id="veneerFanStack">
-              <div class="veneer-sheet" style="--sheet-bg:#2b1d14;--sheet-grain:rgba(255,255,255,0.06);--sheet-ink:#f3eee5">
-                <b>01</b><span>Nogueira Americana</span><small>MDF 22 mm · Textura natural</small>
-              </div>
-              <div class="veneer-sheet" style="--sheet-bg:#b9824c;--sheet-grain:rgba(43,29,20,0.14);--sheet-ink:#17130d">
-                <b>02</b><span>Freijó Catedral</span><small>Lâmina natural · 22 mm</small>
-              </div>
-              <div class="veneer-sheet" style="--sheet-bg:#d9a773;--sheet-grain:rgba(43,29,20,0.12);--sheet-ink:#17130d">
-                <b>03</b><span>Carvalho Mel</span><small>Painel estrutural · 22 mm</small>
-              </div>
-              <div class="veneer-sheet" style="--sheet-bg:#3a4d39;--sheet-grain:rgba(255,255,255,0.05);--sheet-ink:#f3eee5">
-                <b>04</b><span>Laca Verde Sálvia</span><small>Acetinado PU · Frentes</small>
-              </div>
-              <div class="veneer-sheet" style="--sheet-bg:#dfd7c8;--sheet-grain:rgba(23,19,13,0.08);--sheet-ink:#17130d">
-                <b>05</b><span>Quartzo Aveia</span><small>Tampo · Alta resistência</small>
-              </div>
-              <div class="veneer-sheet" style="--sheet-bg:#1c1b1a;--sheet-grain:rgba(201,162,102,0.14);--sheet-ink:#c9a266">
-                <b>06</b><span>Metalon Carbono</span><small>Aço 20×20 mm · Pintura eletrostática</small>
-              </div>
-            </div>
-          </div>
-
-          <div class="grid-3 editorial-cards">
-            <article class="card feature"><span class="rule" aria-hidden="true"></span><h3>Corte e encaixe</h3><p>Painéis de 22 mm com esquadro conferido, fita de borda selada e veios alinhados entre as peças.</p></article>
-            <article class="card feature"><span class="rule" aria-hidden="true"></span><h3>Ferragens no 3D</h3><p>Dobradiças com amortecimento, corrediças telescópicas e parafusos aparecem no modelo com quantidade e medida.</p></article>
-            <article class="card feature"><span class="rule" aria-hidden="true"></span><h3>Acabamento por peça</h3><p>Troque a madeira ou a cor de cada porta, gaveta ou tampo antes de mandar produzir.</p></article>
-          </div>
-        </div>
+    <section id="engenharia" class="section container">
+      <header class="section-head"><h2>O que vai no projeto</h2><p class="label">Do corte à ferragem</p></header>
+      <div class="grid-3">
+        <article class="card feature"><span class="rule" aria-hidden="true"></span><h3>Corte e encaixe</h3><p>Painéis de 22 mm com esquadro conferido e veios alinhados entre as peças.</p></article>
+        <article class="card feature"><span class="rule" aria-hidden="true"></span><h3>Ferragens no 3D</h3><p>Dobradiças, corrediças e parafusos aparecem no modelo, com quantidade e medida.</p></article>
+        <article class="card feature"><span class="rule" aria-hidden="true"></span><h3>Acabamento por peça</h3><p>Troque a madeira ou a cor de cada peça antes de mandar produzir.</p></article>
       </div>
     </section>
 
@@ -315,17 +247,6 @@
         <article class="step"><p class="label">Passo 1</p><h3>Descreva</h3><p>Escreva o móvel ou escolha um modelo do catálogo.</p></article>
         <article class="step"><p class="label">Passo 2</p><h3>Ajuste</h3><p>Mude medidas, peças e cores no 3D ou no Modo Editor.</p></article>
         <article class="step"><p class="label">Passo 3</p><h3>Peça</h3><p>O marceneiro recebe o projeto exato e a lista de ferragens.</p></article>
-      </div>
-    </section>
-
-    <!-- FAIXA MACRO DE MADEIRA FULL-BLEED COM PARALLAX -->
-    <section class="macro-wood-band" id="macroWoodBand" aria-label="Manifesto de precisão em marcenaria">
-      <div class="macro-wood-bg" id="macroWoodBg" aria-hidden="true"></div>
-      <div class="macro-wood-vignette" aria-hidden="true"></div>
-      <div class="container macro-wood-inner">
-        <span class="macro-wood-tag">Marcenaria de Precisão · 22 mm</span>
-        <blockquote class="macro-wood-quote">“A precisão do corte define a durabilidade do móvel.”</blockquote>
-        <p class="macro-wood-sub">Cada encaixe, veio e ferragem é validado milimetricamente antes da primeira lâmina tocar a chapa.</p>
       </div>
     </section>
 
@@ -404,8 +325,7 @@
       './mode/mode-hardware.js',
       './app/app-bridge.js',
       './app/app-share.js',
-      './app/app-catalogui.js',
-      './app/app-scroll-story.js'
+      './app/app-catalogui.js'
     ];
 
     (async () => {
@@ -426,10 +346,6 @@
       let toastTimer = 0;
 
       function focusStage3D(label = 'Móvel atualizado em 3D') {
-        if (typeof window.zfCompleteHeroStory === 'function') {
-          window.zfCompleteHeroStory();
-        }
-
         const anchor = document.getElementById('stageAnchor') || document.getElementById('stageCard');
         const stageCard = document.getElementById('stageCard');
         const stageToast = document.getElementById('stageToast');
